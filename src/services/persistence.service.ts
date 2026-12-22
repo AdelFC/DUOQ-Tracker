@@ -122,6 +122,8 @@ export class PersistenceService {
 
   /**
    * Load state from JSON file
+   * @returns false if no saved state exists
+   * @throws If the saved state and its backup are both unreadable
    */
   async load(): Promise<boolean> {
     try {
@@ -167,7 +169,11 @@ export class PersistenceService {
         }
       }
 
-      return false
+      // Démarrer à vide écraserait les données à la prochaine sauvegarde
+      throw new Error(
+        `Sauvegarde illisible : réparez ou déplacez ${this.filePath} avant de relancer le bot.`,
+        { cause: error }
+      )
     }
   }
 

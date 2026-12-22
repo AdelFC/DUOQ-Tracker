@@ -3,9 +3,9 @@
  */
 
 import { Client, GatewayIntentBits, Collection } from 'discord.js'
-import { BotClient, BotConfig, CommandDefinition } from './types'
-import { ready } from './events/ready'
-import { interactionCreate } from './events/interactionCreate'
+import { BotClient, BotConfig, CommandDefinition } from './types.js'
+import { ready } from './events/ready.js'
+import { interactionCreate } from './events/interactionCreate.js'
 import {
   registerCommand,
   unregisterCommand,
@@ -20,7 +20,7 @@ import {
   testCommand,
   addPointsCommand,
   adminCommand,
-} from './commands'
+} from './commands.js'
 import { DailyLadderService } from '../services/daily-ladder.js'
 import { ApiKeyReminderService } from '../services/api-key-reminder.service.js'
 import { AutoPollService } from '../services/auto-poll.service.js'
@@ -35,12 +35,11 @@ let apiKeyReminderService: ApiKeyReminderService | null = null
 let autoPollService: AutoPollService | null = null
 let challengeEndService: ChallengeEndService | null = null
 let persistenceService: PersistenceService | null = null
-let botClient: BotClient | null = null
 
 /**
  * Create and configure Discord bot client
  */
-export function createBot(config: BotConfig): BotClient {
+export function createBot(): BotClient {
   // Create client with required intents
   const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
@@ -65,7 +64,7 @@ export function createBot(config: BotConfig): BotClient {
     setupCommand,
     testCommand,
     addPointsCommand,
-    adminCommand, // TEMP - À SUPPRIMER après usage
+    adminCommand,
     // Dev
     devCommand,
     keyCommand,
@@ -103,13 +102,10 @@ export async function startBot(config: BotConfig): Promise<BotClient> {
   persistenceService.start()
   console.log('[Bot] Persistence service started (auto-save every 5min)')
 
-  const client = createBot(config)
+  const client = createBot()
 
   // Login to Discord
   await client.login(config.token)
-
-  // Store client globally for service access
-  botClient = client
 
   // Initialize Discord Logger (for error/warning notifications)
   initDiscordLogger(client, state)
@@ -132,11 +128,7 @@ export async function startBot(config: BotConfig): Promise<BotClient> {
   // - 17-20 duos: 120s
   // - 21+ duos: scales linearly
   if (state.riotService) {
-    autoPollService = new AutoPollService(
-      client,
-      state,
-      state.riotService
-    )
+    autoPollService = new AutoPollService(client, state, state.riotService)
     autoPollService.start()
     console.log('[Bot] AutoPoll service started with dynamic interval')
   } else {
@@ -155,14 +147,6 @@ export async function startBot(config: BotConfig): Promise<BotClient> {
  * Stop the Discord bot
  */
 export async function stopBot(client: BotClient): Promise<void> {
-  // Save state before stopping
-  if (persistenceService) {
-    console.log('[Bot] Saving state before shutdown...')
-    await persistenceService.forceSave()
-    persistenceService.stop()
-    persistenceService = null
-  }
-
   // Stop Daily Ladder Service
   if (dailyLadderService) {
     dailyLadderService.stop()
@@ -187,8 +171,13 @@ export async function stopBot(client: BotClient): Promise<void> {
     challengeEndService = null
   }
 
-  // Clear bot client
-  botClient = null
+  // Save last, once no service can change the state anymore
+  if (persistenceService) {
+    console.log('[Bot] Saving state before shutdown...')
+    await persistenceService.forceSave()
+    persistenceService.stop()
+    persistenceService = null
+  }
 
   await client.destroy()
   console.log('[Bot] Disconnected')

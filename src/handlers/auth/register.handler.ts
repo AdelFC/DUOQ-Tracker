@@ -14,6 +14,8 @@ import type { Player } from '../../types/player.js'
 import { MessageType } from '../../types/message.js'
 import { parseRankString } from '../../services/scoring/rank-utils.js'
 
+const PEAK_ELO_PATTERN = /^(?:[IBSGPED][1-4]|M|GM|C)$/
+
 interface RegisterPayload {
   riotId: string
   mainRole: string
@@ -63,19 +65,17 @@ function validatePeakElo(peakElo: string): { valid: boolean; error?: string } {
   const trimmed = peakElo.trim().toUpperCase()
 
   if (trimmed === '') {
-    return { valid: false, error: "Le peak elo ne peut pas être vide" }
+    return { valid: false, error: 'Le peak elo ne peut pas être vide' }
   }
 
-  // Valider avec parseRankString
-  try {
-    parseRankString(trimmed)
-    return { valid: true }
-  } catch (error) {
+  if (!PEAK_ELO_PATTERN.test(trimmed)) {
     return {
       valid: false,
       error: `Format de peak elo invalide: '${peakElo}'. Formats acceptés: I4, B3, S2, G1, P4, E3, D2, M, GM, C`,
     }
   }
+
+  return { valid: true }
 }
 
 /**
@@ -83,14 +83,14 @@ function validatePeakElo(peakElo: string): { valid: boolean; error?: string } {
  */
 function validateMainRole(role: string): { valid: boolean; error?: string } {
   if (!role || typeof role !== 'string') {
-    return { valid: false, error: "Le rôle principal est requis (TOP, JUNGLE, MID, ADC, SUPPORT)" }
+    return { valid: false, error: 'Le rôle principal est requis (TOP, JUNGLE, MID, ADC, SUPPORT)' }
   }
 
   const normalized = role.trim().toUpperCase()
   const validRoles = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT']
 
   if (!validRoles.includes(normalized)) {
-    return { valid: false, error: "Le rôle doit être: TOP, JUNGLE, MID, ADC ou SUPPORT" }
+    return { valid: false, error: 'Le rôle doit être: TOP, JUNGLE, MID, ADC ou SUPPORT' }
   }
 
   return { valid: true }
@@ -101,13 +101,13 @@ function validateMainRole(role: string): { valid: boolean; error?: string } {
  */
 function validateMainChampion(champion: string): { valid: boolean; error?: string } {
   if (!champion || typeof champion !== 'string') {
-    return { valid: false, error: "Le champion principal est requis (ex: Yasuo, Jinx, Thresh)" }
+    return { valid: false, error: 'Le champion principal est requis (ex: Yasuo, Jinx, Thresh)' }
   }
 
   const trimmed = champion.trim()
 
   if (trimmed === '') {
-    return { valid: false, error: "Le champion principal ne peut pas être vide" }
+    return { valid: false, error: 'Le champion principal ne peut pas être vide' }
   }
 
   return { valid: true }
@@ -116,7 +116,11 @@ function validateMainChampion(champion: string): { valid: boolean; error?: strin
 /**
  * Handler principal
  */
-export async function registerHandler(msg: Message, state: State, responses: Response[]): Promise<void> {
+export async function registerHandler(
+  msg: Message,
+  state: State,
+  responses: Response[]
+): Promise<void> {
   const discordId = msg.sourceId
   const payload = msg.payload as RegisterPayload
 
@@ -127,7 +131,8 @@ export async function registerHandler(msg: Message, state: State, responses: Res
       targetId: discordId,
       content: JSON.stringify({
         title: 'Déjà enregistré',
-        description: 'Tu as déjà lié ton compte Riot ! Utilise /unregister d\'abord si tu veux changer de compte.',
+        description:
+          "Tu as déjà lié ton compte Riot ! Utilise /unregister d'abord si tu veux changer de compte.",
         color: 0xff0000,
       }),
       ephemeral: true,
@@ -188,7 +193,7 @@ export async function registerHandler(msg: Message, state: State, responses: Res
   }
 
   // Parsing des données
-  const [gameName, tagLine] = payload.riotId.trim().split('#')
+  const [gameName, tagLine] = payload.riotId.trim().split('#') as [string, string]
   const mainRole = payload.mainRole.trim().toUpperCase()
   const mainChampion = payload.mainChampion.trim()
   const peakElo = payload.peakElo.trim().toUpperCase()
@@ -197,7 +202,7 @@ export async function registerHandler(msg: Message, state: State, responses: Res
   const peakRankInfo = parseRankString(peakElo)
 
   // Validation 6: Vérifier le Riot ID via l'API Riot et récupérer le rang actuel
-  let puuid = ''
+  let puuid: string
   let validatedGameName = gameName.trim()
   let validatedTagLine = tagLine.trim()
   let currentActualRank = peakRankInfo // Fallback si on ne peut pas fetcher
@@ -239,7 +244,10 @@ export async function registerHandler(msg: Message, state: State, responses: Res
           currentActualRank = rankInfo
         }
       } catch (rankError) {
-        console.warn('[Register] Could not fetch current rank, using peakElo as fallback:', rankError)
+        console.warn(
+          '[Register] Could not fetch current rank, using peakElo as fallback:',
+          rankError
+        )
         // Continue avec peakElo comme fallback
       }
     } catch (error) {

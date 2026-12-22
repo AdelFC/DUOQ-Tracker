@@ -4,34 +4,37 @@
  * Converts Discord interactions → internal Messages → handlers → Responses → Discord embeds
  */
 
-import { ChatInputCommandInteraction, EmbedBuilder } from 'discord.js'
-import { Message, MessageType, Response } from '../types/message'
-import { State, SystemClock } from '../types/state'
+import { ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from 'discord.js'
+import { Message, MessageType, Response } from '../types/message.js'
+import { State, SystemClock } from '../types/state.js'
 import { ConfigService } from '../services/config/index.js'
 import { RiotApiService } from '../services/riot/riot-api.service.js'
 
 // Import handlers
-import { registerHandler } from '../handlers/auth/register.handler'
-import { linkHandler } from '../handlers/auth/link.handler'
-import { unregisterHandler } from '../handlers/auth/unregister.handler'
-import { pollGamesHandler } from '../handlers/game/poll.handler'
-import { ladderHandler } from '../handlers/stats/ladder.handler'
-import { profileHandler } from '../handlers/stats/profile.handler'
-import { historyHandler } from '../handlers/stats/history.handler'
-import { handleSetupChannels } from '../handlers/admin/setup-channels.handler'
-import { handleSetupEvent } from '../handlers/admin/setup-event.handler'
-import { handleSetupStatus } from '../handlers/admin/setup-status.handler'
-import { handleTestIntegration } from '../handlers/admin/test-integration.handler'
-import { handleDevAdd } from '../handlers/dev/dev-add.handler'
-import { handleDevRemove } from '../handlers/dev/dev-remove.handler'
-import { handleDevList } from '../handlers/dev/dev-list.handler'
-import { handleDevStatus } from '../handlers/dev/dev-status.handler'
-import { handleDevReset } from '../handlers/dev/dev-reset.handler'
-import { handleKeySet } from '../handlers/dev/key-set.handler'
-import { handleKeyShow } from '../handlers/dev/key-show.handler'
-import { handleAddPoints } from '../handlers/admin/add-points.handler'
-import { handleSetInitialRank } from '../handlers/admin/set-initial-rank.handler' // TEMP
-import { handleRecalculate } from '../handlers/admin/recalculate.handler' // TEMP
+import { registerHandler } from '../handlers/auth/register.handler.js'
+import { linkHandler } from '../handlers/auth/link.handler.js'
+import { unregisterHandler } from '../handlers/auth/unregister.handler.js'
+import { pollGamesHandler } from '../handlers/game/poll.handler.js'
+import { ladderHandler } from '../handlers/stats/ladder.handler.js'
+import { profileHandler } from '../handlers/stats/profile.handler.js'
+import { historyHandler } from '../handlers/stats/history.handler.js'
+import { handleSetupChannels } from '../handlers/admin/setup-channels.handler.js'
+import { handleSetupEvent } from '../handlers/admin/setup-event.handler.js'
+import { handleSetupStatus } from '../handlers/admin/setup-status.handler.js'
+import { handleTestIntegration } from '../handlers/admin/test-integration.handler.js'
+import { handleDevAdd } from '../handlers/dev/dev-add.handler.js'
+import { handleDevRemove } from '../handlers/dev/dev-remove.handler.js'
+import { handleDevList } from '../handlers/dev/dev-list.handler.js'
+import { handleDevStatus } from '../handlers/dev/dev-status.handler.js'
+import { handleDevReset } from '../handlers/dev/dev-reset.handler.js'
+import { handleKeySet } from '../handlers/dev/key-set.handler.js'
+import { handleKeyShow } from '../handlers/dev/key-show.handler.js'
+import { handleAddPoints } from '../handlers/admin/add-points.handler.js'
+import { handleSetInitialRank } from '../handlers/admin/set-initial-rank.handler.js'
+import { handleRecalculate } from '../handlers/admin/recalculate.handler.js'
+
+/** Réponses visibles uniquement par l'auteur de la commande */
+const PRIVATE_COMMANDS = ['key']
 
 type CommandName =
   | 'register'
@@ -46,7 +49,7 @@ type CommandName =
   | 'setup'
   | 'test'
   | 'add-points'
-  | 'admin' // TEMP
+  | 'admin'
 
 /**
  * Discord Router
@@ -103,7 +106,8 @@ class DiscordRouter {
   async handleInteraction(interaction: ChatInputCommandInteraction): Promise<void> {
     try {
       // Defer reply to avoid timeout (Discord requires response within 3s)
-      await interaction.deferReply()
+      const isPrivate = PRIVATE_COMMANDS.includes(interaction.commandName)
+      await interaction.deferReply(isPrivate ? { flags: MessageFlags.Ephemeral } : {})
 
       // Convert interaction to internal Message
       const message = this.interactionToMessage(interaction)
@@ -132,7 +136,7 @@ class DiscordRouter {
         try {
           await interaction.followUp({
             embeds: [embed],
-            ephemeral: resp.ephemeral ?? false
+            ephemeral: resp.ephemeral ?? false,
           })
         } catch (error) {
           console.error(`[Router] Failed to send follow-up message:`, error)
@@ -147,7 +151,7 @@ class DiscordRouter {
         await interaction.editReply({
           content: `❌ Erreur: ${errorMessage}`,
         })
-      } catch (e) {
+      } catch {
         // If we can't edit the reply, try to send a follow-up
         try {
           await interaction.followUp({
@@ -251,11 +255,11 @@ class DiscordRouter {
         await handleAddPoints(msg, this.state, responses)
         break
 
-      case MessageType.ADMIN_SET_INITIAL_RANK: // TEMP - À SUPPRIMER
+      case MessageType.ADMIN_SET_INITIAL_RANK:
         await handleSetInitialRank(msg, this.state, responses)
         break
 
-      case MessageType.ADMIN_RECALCULATE: // TEMP - Recalcul scoring v3.0
+      case MessageType.ADMIN_RECALCULATE:
         await handleRecalculate(msg, this.state, responses)
         break
 
@@ -338,7 +342,6 @@ class DiscordRouter {
         }
         break
       }
-
 
       case 'setup': {
         const subcommand = interaction.options.getSubcommand()
@@ -479,7 +482,7 @@ class DiscordRouter {
         break
       }
 
-      case 'admin': { // TEMP - À SUPPRIMER
+      case 'admin': {
         const subcommand = interaction.options.getSubcommand()
 
         switch (subcommand) {
@@ -528,7 +531,10 @@ class DiscordRouter {
   /**
    * Convert internal Response to Discord Embed
    */
-  private responseToEmbed(response: Response, interaction: ChatInputCommandInteraction): EmbedBuilder {
+  private responseToEmbed(
+    response: Response,
+    interaction: ChatInputCommandInteraction
+  ): EmbedBuilder {
     // Parse response content (expected to be JSON embed)
     try {
       const embedData = JSON.parse(response.content)
@@ -569,11 +575,9 @@ class DiscordRouter {
       }
 
       return embed
-    } catch (error) {
+    } catch {
       // If parsing fails, treat as plain text
-      return new EmbedBuilder()
-        .setDescription(response.content)
-        .setColor(0x5865f2)
+      return new EmbedBuilder().setDescription(response.content).setColor(0x5865f2)
     }
   }
 }
