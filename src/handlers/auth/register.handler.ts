@@ -200,7 +200,6 @@ export async function registerHandler(msg: Message, state: State, responses: Res
   let puuid = ''
   let validatedGameName = gameName.trim()
   let validatedTagLine = tagLine.trim()
-  let summonerId = ''
   let currentActualRank = peakRankInfo // Fallback si on ne peut pas fetcher
 
   if (state.riotService) {
@@ -235,13 +234,9 @@ export async function registerHandler(msg: Message, state: State, responses: Res
 
       // Récupérer le rang actuel pour initialRank (progression tracking)
       try {
-        const summonerInfo = await state.riotService.getSummonerByPuuid(puuid)
-        if (summonerInfo) {
-          summonerId = summonerInfo.id
-          const rankInfo = await state.riotService.getRankBySummonerId(summonerId)
-          if (rankInfo) {
-            currentActualRank = rankInfo
-          }
+        const rankInfo = await state.riotService.getRankByPuuid(puuid)
+        if (rankInfo) {
+          currentActualRank = rankInfo
         }
       } catch (rankError) {
         console.warn('[Register] Could not fetch current rank, using peakElo as fallback:', rankError)

@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { pollGamesHandler } from '../../../handlers/game/poll.handler.js'
 import { message, state, player, duo } from '../../fixtures/builders.js'
+import { createChallenge, hoursAfterStart } from '../../fixtures/challenge.js'
+import { stubRiotApi } from '../../fixtures/riot-api.js'
 import { MessageType } from '../../../types/message.js'
 import type { Response } from '../../../types/message.js'
 import type { State } from '../../../types/state.js'
@@ -97,8 +99,8 @@ describe('Handler Game Poll', () => {
     await pollGamesHandler(msg, testState, responses)
 
     // Should have called getRecentMatchIds for both players
-    expect(mockRiotService.getRecentMatchIds).toHaveBeenCalledWith('test-puuid-1', 5)
-    expect(mockRiotService.getRecentMatchIds).toHaveBeenCalledWith('test-puuid-2', 5)
+    expect(mockRiotService.getRecentMatchIds).toHaveBeenCalledWith('test-puuid-1', 5, 420)
+    expect(mockRiotService.getRecentMatchIds).toHaveBeenCalledWith('test-puuid-2', 5, 420)
 
     // Should complete with summary
     expect(responses).toHaveLength(1)
@@ -162,5 +164,17 @@ describe('Handler Game Poll', () => {
     // Should show 1 already tracked
     expect(responses).toHaveLength(1)
     expect(responses[0].content).toContain('1 déjà tracké')
+  })
+
+  it('should score new games and return their result', async () => {
+    stubRiotApi([{ id: 'EUW1_1', startedAt: hoursAfterStart(1) }])
+    const challenge = createChallenge()
+
+    await pollGamesHandler(message(MessageType.POLL).build(), challenge.state, responses)
+
+    expect(challenge.state.games.get('EUW1_1')?.scored).toBe(true)
+    expect(responses.map(({ type }) => type)).toEqual([MessageType.GAME_SCORED, MessageType.INFO])
+    expect(responses[1]!.content).toContain('1 nouveau')
+    vi.unstubAllGlobals()
   })
 })
