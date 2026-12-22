@@ -118,7 +118,7 @@ P_KDA = 1.0×K + 0.5×A - 1.5×D
 **Observation** : Le Noob est **plus récompensé pour les kills/assists** tandis que le Carry est **plus pénalisé pour les deaths**.
 
 #### Implémentation
-Voir [src/services/scoring/kda.ts](src/services/scoring/kda.ts)
+Voir [src/services/scoring/kda.ts](../src/services/scoring/kda.ts)
 
 ---
 
@@ -152,7 +152,7 @@ Remake/5min > Surrender > Victoire rapide > Victoire > Défaite
 | -   | 03:00    | -         | ✓      | **0** (early game) |
 
 #### Implémentation
-Voir [src/services/scoring/game-result.ts](src/services/scoring/game-result.ts)
+Voir [src/services/scoring/game-result.ts](../src/services/scoring/game-result.ts)
 
 ---
 
@@ -216,7 +216,7 @@ Les streaks récompensent maintenant la **constance** avec deux mécanismes :
 - **Total streak : -13 pts**
 
 #### Implémentation
-Voir [src/services/scoring/streaks.ts](src/services/scoring/streaks.ts)
+Voir [src/services/scoring/streaks.ts](../src/services/scoring/streaks.ts)
 
 ---
 
@@ -241,7 +241,7 @@ Ces bonus récompensent les performances exceptionnelles d'un joueur.
 | -     | -      | 2      | ✓  | ✗  | **15** (5+5+5) |
 
 #### Implémentation
-Voir [src/services/scoring/bonuses.ts](src/services/scoring/bonuses.ts)
+Voir [src/services/scoring/bonuses.ts](../src/services/scoring/bonuses.ts)
 
 ---
 
@@ -262,7 +262,7 @@ Cap individuel : [-40 pts, +60 pts]
 | -55        | MIN (-40)    | **-40** |
 
 #### Implémentation
-Voir [src/services/scoring/caps.ts](src/services/scoring/caps.ts)
+Voir [src/services/scoring/caps.ts](../src/services/scoring/caps.ts)
 
 ---
 
@@ -300,7 +300,7 @@ Le multiplicateur peak elo compare le **rank actuel** au **peak elo** (meilleur 
 - Score cappé : 50 pts → **35 pts** après multiplicateur
 
 #### Implémentation
-Voir [src/services/scoring/peak-elo-multiplier.ts](src/services/scoring/peak-elo-multiplier.ts)
+Voir [src/services/scoring/peak-elo-multiplier.ts](../src/services/scoring/peak-elo-multiplier.ts)
 
 ---
 
@@ -341,7 +341,7 @@ Le bonus de risque récompense les duos qui sortent de leur zone de confort.
 - Les deux joueurs sur leur main → H=0 → **0 pt**
 
 #### Implémentation
-Voir [src/services/scoring/risk.ts](src/services/scoring/risk.ts)
+Voir [src/services/scoring/risk.ts](../src/services/scoring/risk.ts)
 
 ---
 
@@ -356,7 +356,7 @@ Bonus No Death = +20 pts + alerte 💎
 Sinon : 0 pt
 
 #### Implémentation
-Voir [src/services/scoring/bonuses.ts](src/services/scoring/bonuses.ts)
+Voir [src/services/scoring/bonuses.ts](../src/services/scoring/bonuses.ts)
 
 ---
 
@@ -377,7 +377,7 @@ Cap duo : [-70 pts, +120 pts]
 | -85            | MIN (-70)    | **-70** |
 
 #### Implémentation
-Voir [src/services/scoring/caps.ts](src/services/scoring/caps.ts)
+Voir [src/services/scoring/caps.ts](../src/services/scoring/caps.ts)
 
 ---
 
@@ -424,15 +424,15 @@ Somme: +114 | Risque: +10 | No Death: +20 | Cap: +120
 
 | Composant | Fichier |
 |-----------|---------|
-| Moteur principal | [src/services/scoring/engine.ts](src/services/scoring/engine.ts) |
-| KDA | [src/services/scoring/kda.ts](src/services/scoring/kda.ts) |
-| Résultat de game | [src/services/scoring/game-result.ts](src/services/scoring/game-result.ts) |
-| Streaks | [src/services/scoring/streaks.ts](src/services/scoring/streaks.ts) |
-| Bonus spéciaux | [src/services/scoring/bonuses.ts](src/services/scoring/bonuses.ts) |
-| Caps | [src/services/scoring/caps.ts](src/services/scoring/caps.ts) |
-| Peak Elo | [src/services/scoring/peak-elo-multiplier.ts](src/services/scoring/peak-elo-multiplier.ts) |
-| Risque | [src/services/scoring/risk.ts](src/services/scoring/risk.ts) |
-| Types | [src/types/scoring.ts](src/types/scoring.ts) |
+| Moteur principal | [src/services/scoring/engine.ts](../src/services/scoring/engine.ts) |
+| KDA | [src/services/scoring/kda.ts](../src/services/scoring/kda.ts) |
+| Résultat de game | [src/services/scoring/game-result.ts](../src/services/scoring/game-result.ts) |
+| Streaks | [src/services/scoring/streaks.ts](../src/services/scoring/streaks.ts) |
+| Bonus spéciaux | [src/services/scoring/bonuses.ts](../src/services/scoring/bonuses.ts) |
+| Caps | [src/services/scoring/caps.ts](../src/services/scoring/caps.ts) |
+| Peak Elo | [src/services/scoring/peak-elo-multiplier.ts](../src/services/scoring/peak-elo-multiplier.ts) |
+| Risque | [src/services/scoring/risk.ts](../src/services/scoring/risk.ts) |
+| Types | [src/types/scoring.ts](../src/types/scoring.ts) |
 
 ---
 
