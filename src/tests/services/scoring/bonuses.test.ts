@@ -1,6 +1,6 @@
 /**
  * Tests pour les bonus spéciaux
- * Formules (SPECIFICATIONS.md v2.1 - Section 6):
+ * Formules (SCORING.md v3.0 - 1.4 et 2.3):
  *
  * Bonus Duo "No Death":
  * - Condition: Les 2 joueurs du duo ont 0 death
@@ -121,31 +121,31 @@ describe('calculatePlayerSpecialBonus', () => {
   describe('Pentakill bonus', () => {
     it('should give +30 pts for 1 pentakill', () => {
       const stats = { ...createBaseStats(), pentaKills: 1 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(30)
     })
 
     it('should give +60 pts for 2 pentakills', () => {
       const stats = { ...createBaseStats(), pentaKills: 2 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(60)
     })
 
     it('should give +90 pts for 3 pentakills', () => {
       const stats = { ...createBaseStats(), pentaKills: 3 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(90)
     })
 
     it('should give 0 pts when pentaKills is 0', () => {
       const stats = { ...createBaseStats(), pentaKills: 0 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should give 0 pts when pentaKills is undefined', () => {
       const stats = createBaseStats() // pas de pentaKills
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
   })
@@ -153,31 +153,31 @@ describe('calculatePlayerSpecialBonus', () => {
   describe('Quadrakill bonus', () => {
     it('should give +15 pts for 1 quadrakill', () => {
       const stats = { ...createBaseStats(), quadraKills: 1 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(15)
     })
 
     it('should give +30 pts for 2 quadrakills', () => {
       const stats = { ...createBaseStats(), quadraKills: 2 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(30)
     })
 
     it('should NOT count quadra if pentakill exists', () => {
       const stats = { ...createBaseStats(), pentaKills: 1, quadraKills: 1 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(30) // Penta seulement (+30), pas de quadra
     })
 
     it('should give 0 pts when quadraKills is 0', () => {
       const stats = { ...createBaseStats(), quadraKills: 0 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should give 0 pts when quadraKills is undefined', () => {
       const stats = createBaseStats()
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
   })
@@ -185,43 +185,43 @@ describe('calculatePlayerSpecialBonus', () => {
   describe('Triple kill bonus', () => {
     it('should give +5 pts for 1 triple kill', () => {
       const stats = { ...createBaseStats(), tripleKills: 1 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(5)
     })
 
     it('should give +10 pts for 2 triple kills', () => {
       const stats = { ...createBaseStats(), tripleKills: 2 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(10)
     })
 
     it('should NOT count triple if pentakill exists', () => {
       const stats = { ...createBaseStats(), pentaKills: 1, tripleKills: 2 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(30) // Penta seulement
     })
 
     it('should NOT count triple if quadrakill exists', () => {
       const stats = { ...createBaseStats(), quadraKills: 1, tripleKills: 2 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(15) // Quadra seulement
     })
 
     it('should NOT count triple if both penta and quadra exist', () => {
       const stats = { ...createBaseStats(), pentaKills: 1, quadraKills: 1, tripleKills: 2 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(30) // Penta seulement (prioritaire)
     })
 
     it('should give 0 pts when tripleKills is 0', () => {
       const stats = { ...createBaseStats(), tripleKills: 0 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should give 0 pts when tripleKills is undefined', () => {
       const stats = createBaseStats()
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
   })
@@ -229,25 +229,25 @@ describe('calculatePlayerSpecialBonus', () => {
   describe('First Blood bonus', () => {
     it('should give +5 pts for first blood', () => {
       const stats = { ...createBaseStats(), firstBloodKill: true }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(5)
     })
 
     it('should give 0 pts when firstBloodKill is false', () => {
       const stats = { ...createBaseStats(), firstBloodKill: false }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should give 0 pts when firstBloodKill is undefined', () => {
       const stats = createBaseStats()
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should stack with multikill bonuses', () => {
       const stats = { ...createBaseStats(), pentaKills: 1, firstBloodKill: true }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(35) // 30 (penta) + 5 (FB)
     })
   })
@@ -255,43 +255,43 @@ describe('calculatePlayerSpecialBonus', () => {
   describe('Killing Spree bonus', () => {
     it('should give +10 pts for 7 kills spree (threshold)', () => {
       const stats = { ...createBaseStats(), largestKillingSpree: 7 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(10)
     })
 
     it('should give +10 pts for 10 kills spree', () => {
       const stats = { ...createBaseStats(), largestKillingSpree: 10 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(10)
     })
 
     it('should give +10 pts for 20 kills spree', () => {
       const stats = { ...createBaseStats(), largestKillingSpree: 20 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(10)
     })
 
     it('should give 0 pts for 6 kills spree (sous le seuil)', () => {
       const stats = { ...createBaseStats(), largestKillingSpree: 6 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should give 0 pts for 0 kills spree', () => {
       const stats = { ...createBaseStats(), largestKillingSpree: 0 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should give 0 pts when largestKillingSpree is undefined', () => {
       const stats = createBaseStats()
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
     it('should stack with multikill bonuses', () => {
       const stats = { ...createBaseStats(), pentaKills: 1, largestKillingSpree: 10 }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(40) // 30 (penta) + 10 (KS)
     })
   })
@@ -304,7 +304,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 10,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(45) // 30 + 5 + 10
     })
 
@@ -315,7 +315,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 7,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(30) // 15 + 5 + 10
     })
 
@@ -326,7 +326,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 8,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(20) // 5 + 5 + 10
     })
 
@@ -336,7 +336,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 9,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(15) // 5 + 10
     })
 
@@ -349,7 +349,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 12,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(45) // 30 (penta prioritaire) + 5 (FB) + 10 (KS)
     })
 
@@ -360,7 +360,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 15,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(75) // 60 + 5 + 10
     })
   })
@@ -368,7 +368,7 @@ describe('calculatePlayerSpecialBonus', () => {
   describe('Backward compatibility', () => {
     it('should handle stats with no multikill fields at all', () => {
       const stats = createBaseStats() // Pas de multikills
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
@@ -381,7 +381,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: undefined,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(20) // 15 (quadra) + 5 (FB)
     })
 
@@ -394,7 +394,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: undefined,
         largestKillingSpree: undefined,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
   })
@@ -409,7 +409,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: false,
         largestKillingSpree: 0,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
 
@@ -420,16 +420,16 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 30,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(165) // 150 (5 pentas) + 5 (FB) + 10 (KS)
     })
 
     it('should give killing spree only if >= 7', () => {
       // 6 kills: 0 pts
-      expect(calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 6 })).toBe(0)
+      expect(calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 6 }).total).toBe(0)
 
       // 7 kills: +10 pts
-      expect(calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 7 })).toBe(10)
+      expect(calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 7 }).total).toBe(10)
     })
   })
 
@@ -444,7 +444,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 15,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(45)
     })
 
@@ -456,7 +456,7 @@ describe('calculatePlayerSpecialBonus', () => {
         assists: 8,
         tripleKills: 1,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(5)
     })
 
@@ -469,7 +469,7 @@ describe('calculatePlayerSpecialBonus', () => {
         firstBloodKill: true,
         largestKillingSpree: 7,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(15)
     })
 
@@ -482,7 +482,7 @@ describe('calculatePlayerSpecialBonus', () => {
         quadraKills: 2,
         firstBloodKill: true,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(35) // 30 + 5
     })
 
@@ -494,7 +494,7 @@ describe('calculatePlayerSpecialBonus', () => {
         assists: 10,
         largestKillingSpree: 3,
       }
-      const bonus = calculatePlayerSpecialBonus(stats)
+      const { total: bonus } = calculatePlayerSpecialBonus(stats)
       expect(bonus).toBe(0)
     })
   })
