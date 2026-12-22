@@ -8,7 +8,6 @@ import schedule from 'node-schedule'
 import type { Client } from 'discord.js'
 import type { State } from '../types/state.js'
 import { formatDailyLadder } from '../formatters/embeds.js'
-import type { Duo } from '../types/duo.js'
 
 export class DailyLadderService {
   private job: schedule.Job | null = null
@@ -28,9 +27,8 @@ export class DailyLadderService {
 
     // Schedule daily at 19:00 Europe/Paris
     // Cron: "0 19 * * *" = At minute 0 of hour 19 (7 PM) every day
-    this.job = schedule.scheduleJob(
-      { hour: 19, minute: 0, tz: 'Europe/Paris' },
-      () => this.postDailyLadder()
+    this.job = schedule.scheduleJob({ hour: 19, minute: 0, tz: 'Europe/Paris' }, () =>
+      this.postDailyLadder()
     )
 
     console.log('📅 Daily ladder service started (19:00 Europe/Paris)')
@@ -89,7 +87,9 @@ export class DailyLadderService {
         const losses = duo.losses || 0
 
         return {
-          duoName: duo.name || `${noobPlayer?.gameName || 'Unknown'} & ${carryPlayer?.gameName || 'Unknown'}`,
+          duoName:
+            duo.name ||
+            `${noobPlayer?.gameName || 'Unknown'} & ${carryPlayer?.gameName || 'Unknown'}`,
           noobName: noobPlayer?.gameName || 'Unknown',
           carryName: carryPlayer?.gameName || 'Unknown',
           totalPoints,
@@ -110,7 +110,7 @@ export class DailyLadderService {
       // Create embed with ALL duos (no limit)
       const embed = formatDailyLadder({
         topDuos: rankedDuos,
-        date: new Date()
+        date: new Date(),
       })
 
       // Send to tracker channel
@@ -123,7 +123,6 @@ export class DailyLadderService {
 
       await (channel as any).send({ embeds: [embed] })
       console.log(`✅ Daily ladder posted (${rankedDuos.length} duos)`)
-
     } catch (error) {
       console.error('❌ Error posting daily ladder:', error)
     }

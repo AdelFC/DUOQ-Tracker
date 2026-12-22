@@ -4,9 +4,9 @@
  * Adapté de /TOMOVE/V2/src/tests/fixtures/builders.ts
  */
 
-import type { Player, Role, Rank, Division, Lane, RankInfo, MainRole, Streaks } from '../../types/player.js'
+import type { Player, Role, Rank, Division, Lane, RankInfo } from '../../types/player.js'
 import type { Duo } from '../../types/duo.js'
-import type { Message, Response } from '../../types/message.js'
+import type { Message } from '../../types/message.js'
 import { MessageType } from '../../types/message.js'
 import type { PlayerGameStats, GameData, GameStatus } from '../../types/game.js'
 import type { State, Config } from '../../types/state.js'
@@ -15,12 +15,10 @@ import { ConfigService } from '../../services/config/index.js'
 
 let playerIdCounter = 0
 let duoIdCounter = 0
-let messageIdCounter = 0
 
 export function resetBuilderCounters() {
   playerIdCounter = 0
   duoIdCounter = 0
-  messageIdCounter = 0
 }
 
 /**
@@ -82,22 +80,22 @@ export class PlayerBuilder {
   }
 
   withPeakElo(peakElo: string): this {
-    (this.player as any).peakElo = peakElo
+    ;(this.player as any).peakElo = peakElo
     return this
   }
 
   withInitialRank(initialRank: string): this {
-    (this.player as any).initialRank = initialRank
+    ;(this.player as any).initialRank = initialRank
     return this
   }
 
   withMainRoleString(mainRoleString: string): this {
-    (this.player as any).mainRoleString = mainRoleString
+    ;(this.player as any).mainRoleString = mainRoleString
     return this
   }
 
   withMainChampion(mainChampion: string): this {
-    (this.player as any).mainChampion = mainChampion
+    ;(this.player as any).mainChampion = mainChampion
     return this
   }
 
@@ -263,7 +261,7 @@ export class PlayerGameStatsBuilder {
   }
 
   withTeamId(teamId: number): this {
-    (this.stats as any).teamId = teamId
+    ;(this.stats as any).teamId = teamId
     return this
   }
 
@@ -284,7 +282,7 @@ export class PlayerGameStatsBuilder {
   }
 
   withPeakElo(peakElo: string): this {
-    (this.stats as any).peakElo = peakElo
+    ;(this.stats as any).peakElo = peakElo
     return this
   }
 
@@ -294,7 +292,8 @@ export class PlayerGameStatsBuilder {
     }
 
     const newRank = this.stats.newRank || { tier: 'GOLD', division: 'IV', lp: 70 }
-    const peakElo = (this.stats as any).peakElo || `${newRank.tier.charAt(0)}${newRank.division || ''}` // Default: same as newRank (e.g. "G4")
+    const peakElo =
+      (this.stats as any).peakElo || `${newRank.tier.charAt(0)}${newRank.division || ''}` // Default: same as newRank (e.g. "G4")
 
     return {
       puuid: this.stats.puuid,

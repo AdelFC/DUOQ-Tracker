@@ -5,7 +5,15 @@
  * Transforme les données brutes en embeds Discord visuels et engageants
  */
 
-import { COLORS, EMOJIS, getRankEmoji, getRankColor, getMotivationalFooter, getRandomTaunt, createProgressBar } from '../constants/lore.js'
+import {
+  COLORS,
+  EMOJIS,
+  getRankEmoji,
+  getRankColor,
+  getMotivationalFooter,
+  getRandomTaunt,
+  createProgressBar,
+} from '../constants/lore.js'
 
 /**
  * Interface pour un Discord Embed
@@ -189,7 +197,9 @@ export function formatGameScored(payload: {
     // Étapes 1-3: KDA + Streak + Bonus spéciaux
     noobParts.push(`*KDA ${formatNum(Math.round(noob.kda.final))}*`)
     if (noob.streak.total !== 0) {
-      noobParts.push(`*Streak ${formatNum(noob.streak.total)}${noob.streak.milestone ? ` (${formatNum(noob.streak.progressive)}+${formatNum(noob.streak.milestone)})` : ''}*`)
+      noobParts.push(
+        `*Streak ${formatNum(noob.streak.total)}${noob.streak.milestone ? ` (${formatNum(noob.streak.progressive)}+${formatNum(noob.streak.milestone)})` : ''}*`
+      )
     }
     if (noob.specialBonuses.total > 0) {
       noobParts.push(`*Bonus ${formatNum(noob.specialBonuses.total)}*`)
@@ -212,7 +222,12 @@ export function formatGameScored(payload: {
 
     // Si pas de peak, afficher le final sur la ligne 1
     // Si peak, afficher le final sur la ligne 2
-    const noobLine1 = noobParts.join(' | ') + ' ' + noobSubtotalStr + noobCapStr + (noobPeakStr ? '' : ' ' + noobFinalStr)
+    const noobLine1 =
+      noobParts.join(' | ') +
+      ' ' +
+      noobSubtotalStr +
+      noobCapStr +
+      (noobPeakStr ? '' : ' ' + noobFinalStr)
     const noobLine2 = noobPeakStr ? `${noobPeakStr} ${noobFinalStr}` : null
 
     // CARRY: Affichage transparent étape par étape
@@ -221,7 +236,9 @@ export function formatGameScored(payload: {
     // Étapes 1-3: KDA + Streak + Bonus spéciaux
     carryParts.push(`*KDA ${formatNum(Math.round(carry.kda.final))}*`)
     if (carry.streak.total !== 0) {
-      carryParts.push(`*Streak ${formatNum(carry.streak.total)}${carry.streak.milestone ? ` (${formatNum(carry.streak.progressive)}+${formatNum(carry.streak.milestone)})` : ''}*`)
+      carryParts.push(
+        `*Streak ${formatNum(carry.streak.total)}${carry.streak.milestone ? ` (${formatNum(carry.streak.progressive)}+${formatNum(carry.streak.milestone)})` : ''}*`
+      )
     }
     if (carry.specialBonuses.total > 0) {
       carryParts.push(`*Bonus ${formatNum(carry.specialBonuses.total)}*`)
@@ -244,7 +261,12 @@ export function formatGameScored(payload: {
 
     // Si pas de peak, afficher le final sur la ligne 1
     // Si peak, afficher le final sur la ligne 2
-    const carryLine1 = carryParts.join(' | ') + ' ' + carrySubtotalStr + carryCapStr + (carryPeakStr ? '' : ' ' + carryFinalStr)
+    const carryLine1 =
+      carryParts.join(' | ') +
+      ' ' +
+      carrySubtotalStr +
+      carryCapStr +
+      (carryPeakStr ? '' : ' ' + carryFinalStr)
     const carryLine2 = carryPeakStr ? `${carryPeakStr} ${carryFinalStr}` : null
 
     // DUO: Calcul transparent
@@ -392,15 +414,18 @@ export function formatPlayerProfile(payload: {
   const roleText = role === 'noob' ? 'Noob' : 'Carry'
   const rankEmoji = getRankEmoji(currentRank)
 
-  const streakText = currentStreak > 0
-    ? `${EMOJIS.fire} +${currentStreak}`
-    : currentStreak < 0
-    ? `${EMOJIS.brokenHeart} ${currentStreak}`
-    : '—'
+  const streakText =
+    currentStreak > 0
+      ? `${EMOJIS.fire} +${currentStreak}`
+      : currentStreak < 0
+        ? `${EMOJIS.brokenHeart} ${currentStreak}`
+        : '—'
 
   return {
     title: `${EMOJIS.scroll} Profil de ${gameName}#${tagLine}`,
-    description: duoPartner ? `${roleEmoji} **${roleText}** • Duo avec **${duoPartner}**` : `${roleEmoji} **${roleText}**`,
+    description: duoPartner
+      ? `${roleEmoji} **${roleText}** • Duo avec **${duoPartner}**`
+      : `${roleEmoji} **${roleText}**`,
     fields: [
       { name: 'Rank Actuel', value: `${rankEmoji} **${currentRank}**`, inline: true },
       { name: 'Rank Initial', value: `${getRankEmoji(initialRank)} ${initialRank}`, inline: true },
@@ -452,11 +477,12 @@ export function formatDuoStats(payload: {
     carryPoints,
   } = payload
 
-  const streakText = currentStreak > 0
-    ? `${EMOJIS.fire} +${currentStreak} wins`
-    : currentStreak < 0
-    ? `${EMOJIS.brokenHeart} ${Math.abs(currentStreak)} losses`
-    : 'Pas de streak'
+  const streakText =
+    currentStreak > 0
+      ? `${EMOJIS.fire} +${currentStreak} wins`
+      : currentStreak < 0
+        ? `${EMOJIS.brokenHeart} ${Math.abs(currentStreak)} losses`
+        : 'Pas de streak'
 
   return {
     title: `${EMOJIS.duo} Stats du Duo`,
@@ -506,29 +532,30 @@ export function formatLadder(payload: {
 }): DiscordEmbed {
   const { duos, page, totalPages, totalDuos, userDuoRank } = payload
 
-  const description = duos.length > 0
-    ? duos
-        .map((duo) => {
-          const { rank, duoName, noobName, carryName, totalPoints, wins, losses } = duo
-          const totalGames = wins + losses
-          const winrate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0
+  const description =
+    duos.length > 0
+      ? duos
+          .map((duo) => {
+            const { rank, duoName, noobName, carryName, totalPoints, wins, losses } = duo
+            const totalGames = wins + losses
+            const winrate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0
 
-          // Médailles pour le podium
-          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `**#${rank}**`
+            // Médailles pour le podium
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `**#${rank}**`
 
-          // Barre de progression visuelle du winrate
-          const progressBar = createProgressBar(wins, totalGames, 8)
+            // Barre de progression visuelle du winrate
+            const progressBar = createProgressBar(wins, totalGames, 8)
 
-          return [
-            `${medal} **${duoName}**`,
-            `   💎 **${totalPoints}** pts`,
-            `   📊 ${wins}W - ${losses}L (\`${winrate}%\`)`,
-            `   ${progressBar}`,
-            `   👥 ${noobName} ${EMOJIS.duo} ${carryName}`,
-          ].join('\n')
-        })
-        .join('\n\n')
-    : '⚠️ Aucun duo n\'a encore joué de games\n\nUtilisez `/link` pour former un duo !'
+            return [
+              `${medal} **${duoName}**`,
+              `   💎 **${totalPoints}** pts`,
+              `   📊 ${wins}W - ${losses}L (\`${winrate}%\`)`,
+              `   ${progressBar}`,
+              `   👥 ${noobName} ${EMOJIS.duo} ${carryName}`,
+            ].join('\n')
+          })
+          .join('\n\n')
+      : "⚠️ Aucun duo n'a encore joué de games\n\nUtilisez `/link` pour former un duo !"
 
   // Ajouter un taunt basé sur la position du duo du requester
   let taunt = ''
@@ -579,49 +606,24 @@ export function formatHistory(payload: {
 }): DiscordEmbed {
   const { playerName, games, page, totalPages } = payload
 
-  const description = games.length > 0
-    ? games
-        .map((game) => {
-          const { win, points, kda, championName, date } = game
-          const resultEmoji = win ? EMOJIS.win : EMOJIS.loss
-          const pointsText = points > 0 ? `+${points}` : `${points}`
-          const dateStr = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
-          return `${resultEmoji} **${pointsText}** pts • ${championName} • ${kda} • ${dateStr}`
-        })
-        .join('\n')
-    : 'Aucune game dans l\'historique'
+  const description =
+    games.length > 0
+      ? games
+          .map((game) => {
+            const { win, points, kda, championName, date } = game
+            const resultEmoji = win ? EMOJIS.win : EMOJIS.loss
+            const pointsText = points > 0 ? `+${points}` : `${points}`
+            const dateStr = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+            return `${resultEmoji} **${pointsText}** pts • ${championName} • ${kda} • ${dateStr}`
+          })
+          .join('\n')
+      : "Aucune game dans l'historique"
 
   return {
     title: `${EMOJIS.history} Historique de ${playerName}`,
     description,
     color: COLORS.info,
     footer: { text: `Page ${page}/${totalPages}` },
-    timestamp: new Date(),
-  }
-}
-
-/**
- * Format : Rank up/down
- */
-export function formatRankChange(payload: {
-  playerName: string
-  oldRank: string
-  newRank: string
-  isPromotion: boolean
-}): DiscordEmbed {
-  const { playerName, oldRank, newRank, isPromotion } = payload
-
-  const emoji = isPromotion ? EMOJIS.chart : EMOJIS.warning
-  const title = isPromotion ? 'Promotion !' : 'Démotion...'
-  const color = isPromotion ? COLORS.success : COLORS.warning
-  const taunt = isPromotion
-    ? getRandomTaunt('rankUp', { newRank })
-    : getRandomTaunt('rankDown')
-
-  return {
-    title: `${emoji} ${title}`,
-    description: `**${playerName}**\n\n${getRankEmoji(oldRank)} ${oldRank} → ${getRankEmoji(newRank)} **${newRank}**\n\n${taunt}`,
-    color,
     timestamp: new Date(),
   }
 }
@@ -700,8 +702,8 @@ export function formatSetupEvent(payload: {
 
   const durationText = `${durationDays} jour${durationDays > 1 ? 's' : ''}${durationHours > 0 ? ` et ${durationHours} heure${durationHours > 1 ? 's' : ''}` : ''}`
   const statusText = isActive
-    ? '🟢 L\'événement est maintenant **actif**. Que la compétition commence ! 🏆'
-    : '⏳ L\'événement démarrera automatiquement à la date de début.'
+    ? "🟢 L'événement est maintenant **actif**. Que la compétition commence ! 🏆"
+    : "⏳ L'événement démarrera automatiquement à la date de début."
 
   return {
     title: `${EMOJIS.check} Événement configuré`,
@@ -750,9 +752,6 @@ export function formatSetupStatus(payload: {
     gameCount = 0,
     hasApiKey = false,
   } = payload
-
-  const channelsStatus = hasChannels ? `${EMOJIS.check} Configurés` : `${EMOJIS.warning} Non configurés`
-  const eventStatus = hasEvent ? `${EMOJIS.check} Configuré` : `${EMOJIS.warning} Non configuré`
 
   const fields = []
 
@@ -813,7 +812,9 @@ export function formatSetupStatus(payload: {
   // API Key
   fields.push({
     name: '🔑 Clé API Riot',
-    value: hasApiKey ? `${EMOJIS.check} Configurée` : `${EMOJIS.warning} Non configurée\nUtilise \`/key set\``,
+    value: hasApiKey
+      ? `${EMOJIS.check} Configurée`
+      : `${EMOJIS.warning} Non configurée\nUtilise \`/key set\``,
     inline: false,
   })
 
@@ -827,38 +828,6 @@ export function formatSetupStatus(payload: {
       : '⚠️ Configuration **incomplète**. Certains éléments doivent être configurés.',
     fields,
     color,
-    timestamp: new Date(),
-  }
-}
-
-/**
- * Format : /setup reset - Réinitialisation des données
- */
-export function formatSetupReset(payload: {
-  playerCount: number
-  duoCount: number
-  gameCount: number
-}): DiscordEmbed {
-  const { playerCount, duoCount, gameCount } = payload
-  const resetTaunt = getRandomTaunt('adminReset')
-
-  return {
-    title: `${EMOJIS.cross} Données réinitialisées`,
-    description: `${resetTaunt}\n\nLe challenge peut maintenant recommencer depuis zéro. Que les meilleurs gagnent ! 🏆`,
-    fields: [
-      {
-        name: '🗑️ Supprimé',
-        value: `• ${playerCount} joueur${playerCount > 1 ? 's' : ''}\n• ${duoCount} duo${duoCount > 1 ? 's' : ''}\n• ${gameCount} game${gameCount > 1 ? 's' : ''}`,
-        inline: true,
-      },
-      {
-        name: '✅ Conservé',
-        value: '• Configuration des channels\n• Dates de l\'événement\n• Clé API Riot',
-        inline: true,
-      },
-    ],
-    color: COLORS.warning,
-    footer: { text: 'Les joueurs peuvent se réinscrire avec /register' },
     timestamp: new Date(),
   }
 }
@@ -914,17 +883,23 @@ export function formatDailyLadder(payload: {
 }): DiscordEmbed {
   const { topDuos, date } = payload
 
-  const description = topDuos.length > 0
-    ? topDuos
-        .map((duo) => {
-          const { rank, duoName, noobName, carryName, totalPoints, wins, losses } = duo
-          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `**${rank}.**`
-          return `${medal} **${duoName}** • **${totalPoints}** pts (${wins}W/${losses}L)\n   └─ ${noobName} ${EMOJIS.duo} ${carryName}`
-        })
-        .join('\n\n')
-    : 'Aucun duo classé pour le moment'
+  const description =
+    topDuos.length > 0
+      ? topDuos
+          .map((duo) => {
+            const { rank, duoName, noobName, carryName, totalPoints, wins, losses } = duo
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `**${rank}.**`
+            return `${medal} **${duoName}** • **${totalPoints}** pts (${wins}W/${losses}L)\n   └─ ${noobName} ${EMOJIS.duo} ${carryName}`
+          })
+          .join('\n\n')
+      : 'Aucun duo classé pour le moment'
 
-  const dateStr = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const dateStr = date.toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 
   // Taunt motivationnel pour le top 1
   const taunt = topDuos.length > 0 ? `\n\n${getRandomTaunt('ladderTrash')}` : ''

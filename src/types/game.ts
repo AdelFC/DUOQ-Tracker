@@ -43,8 +43,21 @@ export interface TrackedGame {
   noobChampion: string
   carryChampion: string
 
-  // Scoring (rempli après GAME_RESULT_FOUND)
+  // Scoring
   pointsAwarded: number // Points totaux du duo
+
+  // Rangs au moment de la partie, pour un recalcul fidèle (absent des parties antérieures)
+  ranks?: GameRanks
+}
+
+export interface RankSnapshot {
+  previous: RankInfo // Avant la partie
+  current: RankInfo // Après la partie
+}
+
+export interface GameRanks {
+  noob: RankSnapshot
+  carry: RankSnapshot
 }
 
 export interface GameData {

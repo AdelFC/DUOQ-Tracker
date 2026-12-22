@@ -6,6 +6,7 @@
 
 import type { Message, Response } from '../../types/message.js'
 import type { State } from '../../types/state.js'
+import type { Player } from '../../types/player.js'
 import { MessageType } from '../../types/message.js'
 import { getRankEmoji, getMotivationalFooter } from '../../constants/lore.js'
 
@@ -33,30 +34,27 @@ export function profileHandler(msg: Message, state: State, responses: Response[]
   const winrate = totalGames > 0 ? Math.round((targetPlayer.wins / totalGames) * 100) : 0
 
   // Récupérer les informations du duo
-  let duo: any = null
-  let partner: any = null
+  const duo = targetPlayer.duoId ? state.duos.get(targetPlayer.duoId) : undefined
+  let partner: Player | undefined
   let duoStats: any = null
 
-  if (targetPlayer.duoId) {
-    duo = state.duos.get(targetPlayer.duoId)
-    if (duo) {
-      const partnerId = targetPlayer.role === 'noob' ? duo.carryId : duo.noobId
-      partner = state.players.get(partnerId)
+  if (duo) {
+    const partnerId = targetPlayer.role === 'noob' ? duo.carryId : duo.noobId
+    partner = state.players.get(partnerId)
 
-      // Stats du duo
-      const duoTotalGames = duo.wins + duo.losses
-      const duoWinrate = duoTotalGames > 0 ? Math.round((duo.wins / duoTotalGames) * 100) : 0
+    // Stats du duo
+    const duoTotalGames = duo.wins + duo.losses
+    const duoWinrate = duoTotalGames > 0 ? Math.round((duo.wins / duoTotalGames) * 100) : 0
 
-      duoStats = {
-        name: duo.name,
-        wins: duo.wins,
-        losses: duo.losses,
-        totalGames: duoTotalGames,
-        winrate: duoWinrate,
-        totalPoints: duo.totalPoints,
-        currentStreak: duo.currentStreak,
-        longestWinStreak: duo.longestWinStreak,
-      }
+    duoStats = {
+      name: duo.name,
+      wins: duo.wins,
+      losses: duo.losses,
+      totalGames: duoTotalGames,
+      winrate: duoWinrate,
+      totalPoints: duo.totalPoints,
+      currentStreak: duo.currentStreak,
+      longestWinStreak: duo.longestWinStreak,
     }
   }
 
@@ -85,12 +83,7 @@ export function profileHandler(msg: Message, state: State, responses: Response[]
   })
 }
 
-function buildDescription(
-  player: any,
-  partner: any,
-  duoStats: any,
-  winrate: number
-): string {
+function buildDescription(player: any, partner: any, duoStats: any, winrate: number): string {
   const lines: string[] = []
 
   // ===== SECTION 1: STATS PERSONNELLES =====
@@ -140,7 +133,9 @@ function buildDescription(
     lines.push(`**🔗 Duo:** ${duoStats.name}`)
     lines.push(`**👤 Partenaire:** ${partner.gameName}#${partner.tagLine}`)
     lines.push(`**💎 Points duo:** ${duoStats.totalPoints} pts`)
-    lines.push(`**📊 Bilan duo:** ${duoStats.wins}W / ${duoStats.losses}L (**${duoStats.winrate}%**)`)
+    lines.push(
+      `**📊 Bilan duo:** ${duoStats.wins}W / ${duoStats.losses}L (**${duoStats.winrate}%**)`
+    )
 
     if (duoStats.currentStreak > 0) {
       lines.push(`**🔥 Série en cours:** ${duoStats.currentStreak} victoires`)
@@ -167,11 +162,11 @@ function formatRank(rank: { tier: string; division: string; lp: number }): strin
 
 function capitalizeRole(role: string): string {
   const roleMap: Record<string, string> = {
-    'top': 'Top',
-    'jungle': 'Jungle',
-    'mid': 'Mid',
-    'adc': 'ADC',
-    'support': 'Support',
+    top: 'Top',
+    jungle: 'Jungle',
+    mid: 'Mid',
+    adc: 'ADC',
+    support: 'Support',
   }
   return roleMap[role.toLowerCase()] || role
 }

@@ -2,12 +2,7 @@
  * Discord Bot Types
  */
 
-import {
-  Client,
-  CommandInteraction,
-  SlashCommandBuilder,
-  ChatInputCommandInteraction,
-} from 'discord.js'
+import { Client, SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js'
 
 /**
  * Slash Command Definition

@@ -149,7 +149,7 @@ export function linkHandler(msg: Message, state: State, responses: Response[]): 
   const duoId = generateDuoId(state)
 
   // Générer le nom de team (auto si non fourni)
-  const usedTeamNames = new Set(Array.from(state.duos.values()).map(duo => duo.name))
+  const usedTeamNames = new Set(Array.from(state.duos.values()).map((duo) => duo.name))
   const finalTeamName = teamName?.trim() || getRandomTeamName(usedTeamNames)
 
   const duo: Duo = {

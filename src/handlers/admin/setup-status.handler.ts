@@ -4,6 +4,7 @@
  */
 
 import type { Message, Response } from '../../types/message.js'
+import { readConfigValue } from '../../services/config/index.js'
 import { MessageType } from '../../types/message.js'
 import type { State } from '../../types/state.js'
 import { formatSetupStatus } from '../../formatters/embeds.js'
@@ -14,13 +15,13 @@ export async function handleSetupStatus(
   responses: Response[]
 ): Promise<void> {
   // Récupérer la configuration
-  const generalChannelId = 'getSync' in state.config ? state.config.getSync('generalChannelId') : null
-  const trackerChannelId = 'getSync' in state.config ? state.config.getSync('trackerChannelId') : null
-  const devChannelId = 'getSync' in state.config ? state.config.getSync('devChannelId') : null
-  const eventStartDate = 'getSync' in state.config ? state.config.getSync('eventStartDate') : null
-  const eventEndDate = 'getSync' in state.config ? state.config.getSync('eventEndDate') : null
-  const eventTimezone = 'getSync' in state.config ? state.config.getSync('eventTimezone') : 'Europe/Paris'
-  const riotApiKey = 'getSync' in state.config ? state.config.getSync('riotApiKey') : null
+  const generalChannelId = readConfigValue(state.config, 'generalChannelId')
+  const trackerChannelId = readConfigValue(state.config, 'trackerChannelId')
+  const devChannelId = readConfigValue(state.config, 'devChannelId')
+  const eventStartDate = readConfigValue(state.config, 'eventStartDate')
+  const eventEndDate = readConfigValue(state.config, 'eventEndDate')
+  const eventTimezone = readConfigValue(state.config, 'eventTimezone') ?? 'Europe/Paris'
+  const riotApiKey = readConfigValue(state.config, 'riotApiKey')
 
   // Vérifier si l'événement est actif
   let isActive = false
@@ -32,8 +33,8 @@ export async function handleSetupStatus(
   }
 
   // Formater les dates
-  const startDate = eventStartDate ? new Date(eventStartDate) : null
-  const endDate = eventEndDate ? new Date(eventEndDate) : null
+  const startDate = eventStartDate ? new Date(eventStartDate) : undefined
+  const endDate = eventEndDate ? new Date(eventEndDate) : undefined
 
   // Compter les stats
   const playerCount = state.players.size
@@ -43,12 +44,12 @@ export async function handleSetupStatus(
   const embed = formatSetupStatus({
     hasChannels: !!(generalChannelId && trackerChannelId && devChannelId),
     hasEvent: !!(eventStartDate && eventEndDate),
-    generalChannelId,
-    trackerChannelId,
-    devChannelId,
+    generalChannelId: generalChannelId ?? undefined,
+    trackerChannelId: trackerChannelId ?? undefined,
+    devChannelId: devChannelId ?? undefined,
     startDate,
     endDate,
-    timezone: eventTimezone as string,
+    timezone: eventTimezone,
     isActive,
     playerCount,
     duoCount,

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { ladderHandler } from '../../../handlers/stats/ladder.handler'
+import { ladderHandler } from '../../../handlers/stats/ladder.handler.js'
 import type { State } from '../../../types/state.js'
 import type { Response, Message } from '../../../types/message.js'
 import { MessageType } from '../../../types/message.js'
@@ -47,121 +47,148 @@ describe('Handler Ladder', () => {
     it('devrait afficher le classement avec plusieurs duos', () => {
       // Setup: 3 duos avec différents scores
       // Duo 1: 150 pts, 10W-2L
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Player1',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'II', lp: 75 },
-        totalPoints: 80,
-        wins: 10,
-        losses: 2,
-        streaks: { current: 3, longestWin: 3, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Player1',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'II', lp: 75 },
+          totalPoints: 80,
+          wins: 10,
+          losses: 2,
+          streaks: { current: 3, longestWin: 3, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Player2',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'I', lp: 50 },
-        totalPoints: 70,
-        wins: 10,
-        losses: 2,
-        streaks: { current: 3, longestWin: 3, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Player2',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'I', lp: 50 },
+          totalPoints: 70,
+          wins: 10,
+          losses: 2,
+          streaks: { current: 3, longestWin: 3, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Les Zinzins',
-        totalPoints: 150,
-        wins: 10,
-        losses: 2,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Les Zinzins',
+          totalPoints: 150,
+          wins: 10,
+          losses: 2,
+        })
+      )
 
       // Duo 2: 100 pts, 8W-4L
-      state.players.set('p3', createTestPlayer({
-        discordId: 'p3',
-        gameName: 'Player3',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 2,
-        initialRank: { tier: 'SILVER', division: 'I', lp: 80 },
-        currentRank: { tier: 'GOLD', division: 'IV', lp: 20 },
-        totalPoints: 55,
-        wins: 8,
-        losses: 4,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p3',
+        createTestPlayer({
+          discordId: 'p3',
+          gameName: 'Player3',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 2,
+          initialRank: { tier: 'SILVER', division: 'I', lp: 80 },
+          currentRank: { tier: 'GOLD', division: 'IV', lp: 20 },
+          totalPoints: 55,
+          wins: 8,
+          losses: 4,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p4', createTestPlayer({
-        discordId: 'p4',
-        gameName: 'Player4',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 2,
-        initialRank: { tier: 'GOLD', division: 'IV', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 60 },
-        totalPoints: 45,
-        wins: 8,
-        losses: 4,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p4',
+        createTestPlayer({
+          discordId: 'p4',
+          gameName: 'Player4',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 2,
+          initialRank: { tier: 'GOLD', division: 'IV', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 60 },
+          totalPoints: 45,
+          wins: 8,
+          losses: 4,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(2, createTestDuo({
-        id: 2,
-        noobId: 'p3',
-        carryId: 'p4',
-        name: 'Les Pros',
-        totalPoints: 100,
-        wins: 8,
-        losses: 4,
-      }))
+      state.duos.set(
+        2,
+        createTestDuo({
+          id: 2,
+          noobId: 'p3',
+          carryId: 'p4',
+          name: 'Les Pros',
+          totalPoints: 100,
+          wins: 8,
+          losses: 4,
+        })
+      )
 
       // Duo 3: 50 pts, 5W-5L
-      state.players.set('p5', createTestPlayer({
-        discordId: 'p5',
-        gameName: 'Player5',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 3,
-        initialRank: { tier: 'BRONZE', division: 'I', lp: 90 },
-        currentRank: { tier: 'SILVER', division: 'IV', lp: 10 },
-        totalPoints: 25,
-        wins: 5,
-        losses: 5,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p5',
+        createTestPlayer({
+          discordId: 'p5',
+          gameName: 'Player5',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 3,
+          initialRank: { tier: 'BRONZE', division: 'I', lp: 90 },
+          currentRank: { tier: 'SILVER', division: 'IV', lp: 10 },
+          totalPoints: 25,
+          wins: 5,
+          losses: 5,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p6', createTestPlayer({
-        discordId: 'p6',
-        gameName: 'Player6',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 3,
-        initialRank: { tier: 'SILVER', division: 'III', lp: 40 },
-        currentRank: { tier: 'SILVER', division: 'II', lp: 60 },
-        totalPoints: 25,
-        wins: 5,
-        losses: 5,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p6',
+        createTestPlayer({
+          discordId: 'p6',
+          gameName: 'Player6',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 3,
+          initialRank: { tier: 'SILVER', division: 'III', lp: 40 },
+          currentRank: { tier: 'SILVER', division: 'II', lp: 60 },
+          totalPoints: 25,
+          wins: 5,
+          losses: 5,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(3, createTestDuo({
-        id: 3,
-        noobId: 'p5',
-        carryId: 'p6',
-        name: 'Les Noobs',
-        totalPoints: 50,
-        wins: 5,
-        losses: 5,
-      }))
+      state.duos.set(
+        3,
+        createTestDuo({
+          id: 3,
+          noobId: 'p5',
+          carryId: 'p6',
+          name: 'Les Noobs',
+          totalPoints: 50,
+          wins: 5,
+          losses: 5,
+        })
+      )
 
       const msg = createMessage('user1')
       ladderHandler(msg, state, responses)
@@ -207,43 +234,52 @@ describe('Handler Ladder', () => {
 
     it('devrait gérer un seul duo', () => {
       // Setup: 1 seul duo
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Player1',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        totalPoints: 30,
-        wins: 3,
-        losses: 1,
-        streaks: { current: 2, longestWin: 2, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Player1',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          totalPoints: 30,
+          wins: 3,
+          losses: 1,
+          streaks: { current: 2, longestWin: 2, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Player2',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        totalPoints: 30,
-        wins: 3,
-        losses: 1,
-        streaks: { current: 2, longestWin: 2, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Player2',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          totalPoints: 30,
+          wins: 3,
+          losses: 1,
+          streaks: { current: 2, longestWin: 2, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Solo Duo',
-        totalPoints: 60,
-        wins: 3,
-        losses: 1,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Solo Duo',
+          totalPoints: 60,
+          wins: 3,
+          losses: 1,
+        })
+      )
 
       const msg = createMessage('user1')
       ladderHandler(msg, state, responses)
@@ -260,43 +296,52 @@ describe('Handler Ladder', () => {
 
     it('devrait afficher le format avec les noms de joueurs', () => {
       // Setup: 1 duo
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Noob',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        totalPoints: 40,
-        wins: 5,
-        losses: 2,
-        streaks: { current: 1, longestWin: 1, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Noob',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          totalPoints: 40,
+          wins: 5,
+          losses: 2,
+          streaks: { current: 1, longestWin: 1, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Carry',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        totalPoints: 40,
-        wins: 5,
-        losses: 2,
-        streaks: { current: 1, longestWin: 1, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Carry',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          totalPoints: 40,
+          wins: 5,
+          losses: 2,
+          streaks: { current: 1, longestWin: 1, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Test Duo',
-        totalPoints: 80,
-        wins: 5,
-        losses: 2,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Test Duo',
+          totalPoints: 80,
+          wins: 5,
+          losses: 2,
+        })
+      )
 
       const msg = createMessage('user1')
       ladderHandler(msg, state, responses)
@@ -321,43 +366,52 @@ describe('Handler Ladder', () => {
     it('devrait afficher le classement complet avec plus de 10 duos', () => {
       // Setup: 15 duos
       for (let i = 1; i <= 15; i++) {
-        state.players.set(`p${i}a`, createTestPlayer({
-          discordId: `p${i}a`,
-          gameName: `Noob${i}`,
-          tagLine: 'EUW',
-          role: 'noob',
-          duoId: i,
-          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-          currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
-          totalPoints: 50 - i,
-          wins: 5,
-          losses: 2,
-          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-        }))
+        state.players.set(
+          `p${i}a`,
+          createTestPlayer({
+            discordId: `p${i}a`,
+            gameName: `Noob${i}`,
+            tagLine: 'EUW',
+            role: 'noob',
+            duoId: i,
+            initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+            currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
+            totalPoints: 50 - i,
+            wins: 5,
+            losses: 2,
+            streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+          })
+        )
 
-        state.players.set(`p${i}b`, createTestPlayer({
-          discordId: `p${i}b`,
-          gameName: `Carry${i}`,
-          tagLine: 'EUW',
-          role: 'carry',
-          duoId: i,
-          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-          currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-          totalPoints: 50 - i,
-          wins: 5,
-          losses: 2,
-          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-        }))
+        state.players.set(
+          `p${i}b`,
+          createTestPlayer({
+            discordId: `p${i}b`,
+            gameName: `Carry${i}`,
+            tagLine: 'EUW',
+            role: 'carry',
+            duoId: i,
+            initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+            currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+            totalPoints: 50 - i,
+            wins: 5,
+            losses: 2,
+            streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+          })
+        )
 
-        state.duos.set(i, createTestDuo({
-          id: i,
-          noobId: `p${i}a`,
-          carryId: `p${i}b`,
-          name: `Duo ${i}`,
-          totalPoints: 100 - i * 2,
-          wins: 5,
-          losses: 2,
-        }))
+        state.duos.set(
+          i,
+          createTestDuo({
+            id: i,
+            noobId: `p${i}a`,
+            carryId: `p${i}b`,
+            name: `Duo ${i}`,
+            totalPoints: 100 - i * 2,
+            wins: 5,
+            losses: 2,
+          })
+        )
       }
 
       const msg = createMessage('user1')
@@ -388,43 +442,52 @@ describe('Handler Ladder', () => {
   describe('Cas spéciaux', () => {
     it('devrait gérer les duos avec 0 points', () => {
       // Setup: duo avec 0 points (nouveau)
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'New1',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        totalPoints: 0,
-        wins: 0,
-        losses: 0,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'New1',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          totalPoints: 0,
+          wins: 0,
+          losses: 0,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'New2',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        totalPoints: 0,
-        wins: 0,
-        losses: 0,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'New2',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          totalPoints: 0,
+          wins: 0,
+          losses: 0,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Fresh Duo',
-        totalPoints: 0,
-        wins: 0,
-        losses: 0,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Fresh Duo',
+          totalPoints: 0,
+          wins: 0,
+          losses: 0,
+        })
+      )
 
       const msg = createMessage('user1')
       ladderHandler(msg, state, responses)
@@ -441,43 +504,52 @@ describe('Handler Ladder', () => {
 
     it('devrait gérer les duos avec points négatifs', () => {
       // Setup: duo avec points négatifs (feeding hard)
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Feeder1',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'SILVER', division: 'II', lp: 20 },
-        totalPoints: -50,
-        wins: 2,
-        losses: 10,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Feeder1',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'SILVER', division: 'II', lp: 20 },
+          totalPoints: -50,
+          wins: 2,
+          losses: 10,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Feeder2',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 10 },
-        totalPoints: -50,
-        wins: 2,
-        losses: 10,
-        streaks: { current: 0, longestWin: 0, longestLoss: 0 },
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Feeder2',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 10 },
+          totalPoints: -50,
+          wins: 2,
+          losses: 10,
+          streaks: { current: 0, longestWin: 0, longestLoss: 0 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Feeders United',
-        totalPoints: -100,
-        wins: 2,
-        losses: 10,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Feeders United',
+          totalPoints: -100,
+          wins: 2,
+          losses: 10,
+        })
+      )
 
       const msg = createMessage('user1')
       ladderHandler(msg, state, responses)

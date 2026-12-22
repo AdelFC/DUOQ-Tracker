@@ -38,7 +38,7 @@ export async function handleSetInitialRank(
   let parsedRank
   try {
     parsedRank = parseRankString(rank.trim().toUpperCase())
-  } catch (error) {
+  } catch {
     responses.push({
       type: MessageType.ERROR,
       targetId: adminId,

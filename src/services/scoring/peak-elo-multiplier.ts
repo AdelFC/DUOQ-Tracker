@@ -29,7 +29,10 @@ import type { RankInfo } from '../../types/player.js'
  * @param currentRank - Rank actuel du joueur
  * @returns Multiplicateur entre 0.70 et 1.20
  */
-export function calculatePeakEloMultiplier(peakElo: string | undefined, currentRank: RankInfo): number {
+export function calculatePeakEloMultiplier(
+  peakElo: string | undefined,
+  currentRank: RankInfo
+): number {
   // Si pas de peakElo fourni, on considère que peak = current rank (pas de bonus/malus)
   if (!peakElo) {
     return 1.0
@@ -45,17 +48,17 @@ export function calculatePeakEloMultiplier(peakElo: string | undefined, currentR
   // BONUS si au-dessus du peak elo (encourage la progression!)
   if (tierDiff < 0) {
     const tierAbove = Math.abs(tierDiff)
-    if (tierAbove >= 2) return 1.20 // +20% bonus max
-    if (tierAbove === 1) return 1.10 // +10% bonus
+    if (tierAbove >= 2) return 1.2 // +20% bonus max
+    if (tierAbove === 1) return 1.1 // +10% bonus
   }
 
   // TOLÉRANCE: 0-1 tier en dessous (normal decay, meta shifts)
   if (tierDiff <= 1) return 1.0
 
   // MALUS si en dessous du peak elo (anti-smurf)
-  if (tierDiff === 2) return 0.90 // -10%
-  if (tierDiff === 3) return 0.80 // -20%
-  if (tierDiff >= 4) return 0.70 // -30% max
+  if (tierDiff === 2) return 0.9 // -10%
+  if (tierDiff === 3) return 0.8 // -20%
+  if (tierDiff >= 4) return 0.7 // -30% max
 
   return 1.0
 }

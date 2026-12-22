@@ -11,6 +11,9 @@ import type { BotClient } from './bot/types.js'
 // Load environment variables
 dotenv.config()
 
+// Les dates saisies dans /setup event sont en heure de Paris, quel que soit le serveur
+process.env.TZ = 'Europe/Paris'
+
 const TOKEN = process.env.DISCORD_TOKEN
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID
 

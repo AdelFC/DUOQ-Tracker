@@ -59,8 +59,16 @@ describe('linkHandler', () => {
   describe('Success cases', () => {
     it('should create duo between two players (auto-detect noob/carry)', () => {
       // Setup: Gold IV et Platinum II
-      const player1 = createTestPlayer('player1', 'GoldPlayer', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
-      const player2 = createTestPlayer('player2', 'PlatPlayer', 'P2', { tier: 'PLATINUM', division: 'II', lp: 30 })
+      const player1 = createTestPlayer('player1', 'GoldPlayer', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
+      const player2 = createTestPlayer('player2', 'PlatPlayer', 'P2', {
+        tier: 'PLATINUM',
+        division: 'II',
+        lp: 30,
+      })
 
       testState.players.set('player1', player1)
       testState.players.set('player2', player2)
@@ -93,8 +101,16 @@ describe('linkHandler', () => {
     })
 
     it('should generate default duo name if not provided', () => {
-      const player1 = createTestPlayer('p1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
-      const player2 = createTestPlayer('p2', 'Player2', 'P2', { tier: 'PLATINUM', division: 'II', lp: 30 })
+      const player1 = createTestPlayer('p1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
+      const player2 = createTestPlayer('p2', 'Player2', 'P2', {
+        tier: 'PLATINUM',
+        division: 'II',
+        lp: 30,
+      })
 
       testState.players.set('p1', player1)
       testState.players.set('p2', player2)
@@ -113,8 +129,16 @@ describe('linkHandler', () => {
     })
 
     it('should handle same rank players (determine by LP)', () => {
-      const player1 = createTestPlayer('p1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 30 }) // 30 LP
-      const player2 = createTestPlayer('p2', 'Player2', 'G4', { tier: 'GOLD', division: 'IV', lp: 70 }) // 70 LP
+      const player1 = createTestPlayer('p1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 30,
+      }) // 30 LP
+      const player2 = createTestPlayer('p2', 'Player2', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 70,
+      }) // 70 LP
 
       testState.players.set('p1', player1)
       testState.players.set('p2', player2)
@@ -149,7 +173,11 @@ describe('linkHandler', () => {
     })
 
     it('should reject if partner not registered', () => {
-      const player1 = createTestPlayer('player1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
+      const player1 = createTestPlayer('player1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
 
       testState.players.set('player1', player1)
 
@@ -167,10 +195,18 @@ describe('linkHandler', () => {
     })
 
     it('should reject if sender already in a duo', () => {
-      const player1 = createTestPlayer('p1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
+      const player1 = createTestPlayer('p1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
       player1.duoId = 1 // Déjà en duo
 
-      const player2 = createTestPlayer('p2', 'Player2', 'P2', { tier: 'PLATINUM', division: 'II', lp: 30 })
+      const player2 = createTestPlayer('p2', 'Player2', 'P2', {
+        tier: 'PLATINUM',
+        division: 'II',
+        lp: 30,
+      })
 
       testState.players.set('p1', player1)
       testState.players.set('p2', player2)
@@ -189,9 +225,17 @@ describe('linkHandler', () => {
     })
 
     it('should reject if partner already in a duo', () => {
-      const player1 = createTestPlayer('p1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
+      const player1 = createTestPlayer('p1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
 
-      const player2 = createTestPlayer('p2', 'Player2', 'P2', { tier: 'PLATINUM', division: 'II', lp: 30 })
+      const player2 = createTestPlayer('p2', 'Player2', 'P2', {
+        tier: 'PLATINUM',
+        division: 'II',
+        lp: 30,
+      })
       player2.duoId = 1 // Déjà en duo
 
       testState.players.set('p1', player1)
@@ -212,7 +256,11 @@ describe('linkHandler', () => {
     })
 
     it('should reject if trying to link with self', () => {
-      const player1 = createTestPlayer('p1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
+      const player1 = createTestPlayer('p1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
 
       testState.players.set('p1', player1)
 
@@ -230,7 +278,11 @@ describe('linkHandler', () => {
     })
 
     it('should reject if partnerId missing', () => {
-      const player1 = createTestPlayer('p1', 'Player1', 'G4', { tier: 'GOLD', division: 'IV', lp: 50 })
+      const player1 = createTestPlayer('p1', 'Player1', 'G4', {
+        tier: 'GOLD',
+        division: 'IV',
+        lp: 50,
+      })
 
       testState.players.set('p1', player1)
 

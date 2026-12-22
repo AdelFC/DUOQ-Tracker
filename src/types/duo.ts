@@ -25,11 +25,3 @@ export interface Duo {
   createdAt: Date
   lastGameAt: Date | null
 }
-
-export interface DuoRanking {
-  rank: number
-  duo: Duo
-  noobName: string
-  carryName: string
-  pointsDiff: number // Différence avec le duo précédent
-}

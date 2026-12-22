@@ -1,12 +1,27 @@
 /**
- * Riot API Service
+ * Client de l'API Riot Games (Account-v1, Match-v5, League-v4)
  *
- * Provides methods for interacting with the Riot Games API
+ * Toute erreur est propagée sous forme de RiotApiError : un appelant ne doit
+ * jamais confondre "aucune donnée" et "l'API n'a pas répondu".
  */
 
-import type { ConfigService } from '../config/index.js'
-import type { Config } from '../../types/state.js'
-import { logWarn, logError } from '../../utils/discord-logger.js'
+import { readConfigValue } from '../config/read-config.js'
+import type { RankInfo } from '../../types/player.js'
+import type { State } from '../../types/state.js'
+import { logWarn } from '../../utils/discord-logger.js'
+
+const REGIONAL_BASE_URL = 'https://europe.api.riotgames.com'
+const DEFAULT_PLATFORM = 'EUW1'
+const RANKED_SOLO_QUEUE_TYPE = 'RANKED_SOLO_5x5'
+
+const MATCH_IDS_PAGE_SIZE = 100
+const REQUEST_TIMEOUT_MS = 10_000
+const MAX_RATE_LIMIT_RETRIES = 3
+const DEFAULT_RETRY_AFTER_SECONDS = 10
+
+const HTTP_NOT_FOUND = 404
+const HTTP_TOO_MANY_REQUESTS = 429
+const INVALID_KEY_STATUSES = [401, 403]
 
 export interface RiotAccount {
   puuid: string
@@ -23,6 +38,11 @@ export interface MatchParticipant {
   kills: number
   deaths: number
   assists: number
+  pentaKills: number
+  quadraKills: number
+  tripleKills: number
+  firstBloodKill: boolean
+  largestKillingSpree: number
   win: boolean
   teamId: number
 }
@@ -37,248 +57,220 @@ export interface MatchInfo {
   gameMode: string
   queueId: number
   gameEndedInEarlySurrender: boolean // true = remake
-  gameEndedInSurrender: boolean // true = normal surrender
+  gameEndedInSurrender: boolean
   participants: MatchParticipant[]
 }
 
-export class RiotApiService {
-  private readonly ACCOUNT_BASE_URL = 'https://europe.api.riotgames.com'
-  private readonly MATCH_BASE_URL = 'https://europe.api.riotgames.com'
+/** Participant tel que renvoyé par Match-v5 : les drapeaux de surrender sont ici, pas dans `info`. */
+interface MatchParticipantDto extends MatchParticipant {
+  gameEndedInEarlySurrender?: boolean
+  gameEndedInSurrender?: boolean
+}
 
-  constructor(private config: Config | ConfigService) {}
+interface MatchDto {
+  metadata: { matchId: string }
+  info: Omit<
+    MatchInfo,
+    'matchId' | 'participants' | 'gameEndedInEarlySurrender' | 'gameEndedInSurrender'
+  > & { participants: MatchParticipantDto[] }
+}
+
+interface LeagueEntryDto {
+  queueType: string
+  tier: RankInfo['tier']
+  rank: NonNullable<RankInfo['division']>
+  leaguePoints: number
+}
+
+export class RiotApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number | null = null
+  ) {
+    super(message)
+    this.name = 'RiotApiError'
+  }
+}
+
+export class RiotApiService {
+  constructor(private readonly config: State['config']) {}
 
   /**
-   * Get account by Riot ID (gameName#tagLine)
-   * @returns Account data with PUUID
-   * @throws Error if account not found or API error
+   * Récupère un compte par Riot ID (gameName#tagLine)
+   * @throws RiotApiError si le compte n'existe pas ou si l'API échoue
    */
   async getAccountByRiotId(gameName: string, tagLine: string): Promise<RiotAccount> {
-    // Handle both Config object and ConfigService
-    const apiKey =
-      typeof this.config === 'object' && 'getSync' in this.config
-        ? this.config.getSync('riotApiKey')
-        : (this.config as any).riotApiKey
-
-    if (!apiKey) {
-      throw new Error('Clé API Riot non configurée. Utilisez /key set pour la définir.')
-    }
-
-    const url = `${this.ACCOUNT_BASE_URL}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`
+    const path = `${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`
+    const url = `${REGIONAL_BASE_URL}/riot/account/v1/accounts/by-riot-id/${path}`
 
     try {
-      const response = await fetch(url, {
-        headers: {
-          'X-Riot-Token': apiKey,
-        },
-      })
-
-      if (response.status === 404) {
-        throw new Error(`Le compte Riot ${gameName}#${tagLine} n'existe pas.`)
-      }
-
-      if (response.status === 403) {
-        throw new Error('Clé API Riot invalide ou expirée. Utilisez /key set pour la mettre à jour.')
-      }
-
-      if (response.status === 429) {
-        await logWarn(
-          '🚨 RATE LIMIT RIOT API',
-          'Trop de requêtes API. Considère augmenter pollInterval dans bot/index.ts'
-        )
-        throw new Error('Trop de requêtes API Riot. Réessayez dans quelques instants.')
-      }
-
-      if (!response.ok) {
-        throw new Error(`Erreur API Riot: ${response.status} ${response.statusText}`)
-      }
-
-      const data = await response.json() as RiotAccount
-
-      return {
-        puuid: data.puuid,
-        gameName: data.gameName,
-        tagLine: data.tagLine,
-      }
+      const account = await this.request<RiotAccount>(url)
+      return { puuid: account.puuid, gameName: account.gameName, tagLine: account.tagLine }
     } catch (error) {
-      if (error instanceof Error) {
-        throw error
+      if (error instanceof RiotApiError && error.status === HTTP_NOT_FOUND) {
+        throw new RiotApiError(
+          `Le compte Riot ${gameName}#${tagLine} n'existe pas.`,
+          HTTP_NOT_FOUND
+        )
       }
-      throw new Error('Erreur lors de la vérification du compte Riot')
+      throw error
     }
   }
 
   /**
-   * Validate that a Riot ID exists
-   * @returns true if account exists, false otherwise
-   */
-  async validateRiotId(gameName: string, tagLine: string): Promise<boolean> {
-    try {
-      await this.getAccountByRiotId(gameName, tagLine)
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  /**
-   * Get recent match IDs for a player
-   * @param puuid - Player PUUID
-   * @param count - Number of matches to retrieve (default: 5, max: 100)
-   * @param queue - Optional queue ID to filter (e.g., 420 for ranked solo/duo)
-   * @returns Array of match IDs
+   * Récupère les derniers match IDs d'un joueur, du plus récent au plus ancien
+   * @param queue - Filtre de queue (ex: 420 pour la ranked solo/duo)
    */
   async getRecentMatchIds(puuid: string, count: number = 5, queue?: number): Promise<string[]> {
-    const apiKey = this.getApiKey()
-    let url = `${this.MATCH_BASE_URL}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=${count}`
-    if (queue) {
-      url += `&queue=${queue}`
-    }
-
-    try {
-      const response = await fetch(url, {
-        headers: {
-          'X-Riot-Token': apiKey,
-        },
-      })
-
-      if (!response.ok) {
-        throw new Error(`Erreur API Riot: ${response.status}`)
-      }
-
-      return await response.json() as string[]
-    } catch (error) {
-      console.error(`[RiotAPI] Error fetching match IDs for ${puuid}:`, error)
-      return []
-    }
+    return this.requestMatchIds(puuid, { start: 0, count, queue })
   }
 
   /**
-   * Get detailed match information
-   * @param matchId - Match ID (format: EUW1_1234567890)
-   * @returns Match details
+   * Récupère tous les match IDs d'un joueur depuis une date, page par page
    */
-  async getMatchDetails(matchId: string): Promise<MatchInfo | null> {
-    const apiKey = this.getApiKey()
-    const url = `${this.MATCH_BASE_URL}/lol/match/v5/matches/${matchId}`
+  async getMatchIdsSince(puuid: string, since: Date, queue?: number): Promise<string[]> {
+    const startTime = Math.floor(since.getTime() / 1000)
+    const matchIds: string[] = []
+    let page: string[]
 
-    try {
-      const response = await fetch(url, {
-        headers: {
-          'X-Riot-Token': apiKey,
-        },
+    do {
+      page = await this.requestMatchIds(puuid, {
+        start: matchIds.length,
+        count: MATCH_IDS_PAGE_SIZE,
+        queue,
+        startTime,
       })
+      matchIds.push(...page)
+    } while (page.length === MATCH_IDS_PAGE_SIZE)
 
-      if (!response.ok) {
-        throw new Error(`Erreur API Riot: ${response.status}`)
-      }
+    return matchIds
+  }
 
-      const data = await response.json() as any
-
-      // Extract relevant info
-      const participants: MatchParticipant[] = data.info.participants.map((p: any) => ({
-        puuid: p.puuid,
-        summonerId: p.summonerId,
-        championId: p.championId,
-        championName: p.championName,
-        teamPosition: p.teamPosition || 'UNKNOWN',
-        kills: p.kills,
-        deaths: p.deaths,
-        assists: p.assists,
-        win: p.win,
-        teamId: p.teamId,
-      }))
-
-      return {
-        matchId: data.metadata.matchId,
-        gameId: data.info.gameId,
-        gameCreation: data.info.gameCreation,
-        gameStartTimestamp: data.info.gameStartTimestamp,
-        gameEndTimestamp: data.info.gameEndTimestamp,
-        gameDuration: data.info.gameDuration,
-        gameMode: data.info.gameMode,
-        queueId: data.info.queueId,
-        gameEndedInEarlySurrender: data.info.gameEndedInEarlySurrender || false, // true = remake
-        gameEndedInSurrender: data.info.gameEndedInSurrender || false, // true = normal surrender
-        participants,
-      }
-    } catch (error) {
-      console.error(`[RiotAPI] Error fetching match details for ${matchId}:`, error)
-      return null
-    }
+  async getMatchDetails(matchId: string): Promise<MatchInfo> {
+    const match = await this.request<MatchDto>(
+      `${REGIONAL_BASE_URL}/lol/match/v5/matches/${matchId}`
+    )
+    return toMatchInfo(match)
   }
 
   /**
-   * Get rank info for a summoner by their summonerId
-   * @param summonerId - The summoner ID (encrypted summoner ID from match data)
-   * @returns RankInfo object or null if unranked/error
+   * Récupère le rang solo/duo d'un joueur
+   * @returns null si le joueur n'est pas classé
    */
-  async getRankBySummonerId(summonerId: string): Promise<import('../../types/player.js').RankInfo | null> {
-    const apiKey = this.getApiKey()
-    // Get region from config (e.g., 'EUW1' → 'euw1')
-    const region = ((this.config as any).region || 'EUW1').toLowerCase()
-    const url = `https://${region}.api.riotgames.com/lol/league/v4/entries/by-summoner/${summonerId}`
+  async getRankByPuuid(puuid: string): Promise<RankInfo | null> {
+    const url = `${this.getPlatformBaseUrl()}/lol/league/v4/entries/by-puuid/${puuid}`
+    const entries = await this.request<LeagueEntryDto[]>(url)
+    const soloEntry = entries.find((entry) => entry.queueType === RANKED_SOLO_QUEUE_TYPE)
 
-    try {
+    if (!soloEntry) return null
+
+    return { tier: soloEntry.tier, division: soloEntry.rank, lp: soloEntry.leaguePoints }
+  }
+
+  private async requestMatchIds(
+    puuid: string,
+    query: { start: number; count: number; queue?: number; startTime?: number }
+  ): Promise<string[]> {
+    const params = new URLSearchParams()
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(name, String(value))
+    }
+    return this.request<string[]>(
+      `${REGIONAL_BASE_URL}/lol/match/v5/matches/by-puuid/${puuid}/ids?${params}`
+    )
+  }
+
+  /**
+   * Exécute une requête en respectant le Retry-After de Riot en cas de rate limit
+   */
+  private async request<T>(url: string): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
       const response = await fetch(url, {
-        headers: {
-          'X-Riot-Token': apiKey,
-        },
+        headers: { 'X-Riot-Token': this.getApiKey() },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       })
 
-      if (response.status === 404) {
-        // Summoner not found or unranked
-        console.log(`[RiotAPI] Summoner ${summonerId} not found or unranked`)
-        return null
-      }
+      if (response.ok) return (await response.json()) as T
 
-      if (response.status === 429) {
-        // Rate limit - return null and log warning
-        await logWarn(
-          '🚨 RATE LIMIT RIOT API (getRankBySummonerId)',
-          'Trop de requêtes API. Considère augmenter pollInterval dans bot/index.ts'
+      if (response.status !== HTTP_TOO_MANY_REQUESTS) throw toRiotApiError(response)
+
+      if (attempt === MAX_RATE_LIMIT_RETRIES) {
+        await logWarn('🚨 RATE LIMIT RIOT API', `Abandon après ${attempt} tentatives.`)
+        throw new RiotApiError(
+          'Trop de requêtes API Riot. Réessayez dans quelques instants.',
+          HTTP_TOO_MANY_REQUESTS
         )
-        return null
       }
 
-      if (!response.ok) {
-        throw new Error(`Riot API error: ${response.status}`)
-      }
-
-      const data = await response.json() as any[]
-
-      // Find RANKED_SOLO_5x5 queue
-      const rankedSolo = data.find((entry: any) => entry.queueType === 'RANKED_SOLO_5x5')
-
-      if (!rankedSolo) {
-        console.log(`[RiotAPI] Summoner ${summonerId} not ranked in Solo/Duo`)
-        return null
-      }
-
-      // Convert tier and rank to RankInfo format
-      return {
-        tier: rankedSolo.tier, // IRON, BRONZE, SILVER, GOLD, PLATINUM, EMERALD, DIAMOND, MASTER, GRANDMASTER, CHALLENGER
-        division: rankedSolo.rank, // I, II, III, IV (not present for MASTER+)
-        lp: rankedSolo.leaguePoints,
-      }
-    } catch (error) {
-      console.error(`[RiotAPI] Error fetching rank for summoner ${summonerId}:`, error)
-      return null
+      await waitSeconds(getRetryAfterSeconds(response))
     }
   }
 
-  /**
-   * Helper to get API key from config
-   */
+  private getPlatformBaseUrl(): string {
+    const region = 'region' in this.config ? this.config.region : DEFAULT_PLATFORM
+    return `https://${(region || DEFAULT_PLATFORM).toLowerCase()}.api.riotgames.com`
+  }
+
   private getApiKey(): string {
-    const apiKey =
-      typeof this.config === 'object' && 'getSync' in this.config
-        ? this.config.getSync('riotApiKey')
-        : (this.config as any).riotApiKey
-
+    const apiKey = readConfigValue(this.config, 'riotApiKey')
     if (!apiKey) {
-      throw new Error('Clé API Riot non configurée')
+      throw new RiotApiError('Clé API Riot non configurée. Utilisez /key set pour la définir.')
     }
-
     return apiKey
   }
+}
+
+function toMatchInfo({ metadata, info }: MatchDto): MatchInfo {
+  return {
+    matchId: metadata.matchId,
+    gameId: info.gameId,
+    gameCreation: info.gameCreation,
+    gameStartTimestamp: info.gameStartTimestamp,
+    gameEndTimestamp: info.gameEndTimestamp,
+    gameDuration: info.gameDuration,
+    gameMode: info.gameMode,
+    queueId: info.queueId,
+    gameEndedInEarlySurrender: info.participants.some((p) => p.gameEndedInEarlySurrender === true),
+    gameEndedInSurrender: info.participants.some((p) => p.gameEndedInSurrender === true),
+    participants: info.participants.map(toMatchParticipant),
+  }
+}
+
+function toMatchParticipant(participant: MatchParticipantDto): MatchParticipant {
+  return {
+    puuid: participant.puuid,
+    summonerId: participant.summonerId,
+    championId: participant.championId,
+    championName: participant.championName,
+    teamPosition: participant.teamPosition || 'UNKNOWN',
+    kills: participant.kills,
+    deaths: participant.deaths,
+    assists: participant.assists,
+    pentaKills: participant.pentaKills ?? 0,
+    quadraKills: participant.quadraKills ?? 0,
+    tripleKills: participant.tripleKills ?? 0,
+    firstBloodKill: participant.firstBloodKill ?? false,
+    largestKillingSpree: participant.largestKillingSpree ?? 0,
+    win: participant.win,
+    teamId: participant.teamId,
+  }
+}
+
+function toRiotApiError(response: Response): RiotApiError {
+  if (INVALID_KEY_STATUSES.includes(response.status)) {
+    return new RiotApiError(
+      'Clé API Riot invalide ou expirée. Utilisez /key set pour la mettre à jour.',
+      response.status
+    )
+  }
+  return new RiotApiError(`Erreur API Riot: ${response.status}`, response.status)
+}
+
+function getRetryAfterSeconds(response: Response): number {
+  const seconds = Number(response.headers.get('Retry-After'))
+  return seconds > 0 ? seconds : DEFAULT_RETRY_AFTER_SECONDS
+}
+
+function waitSeconds(seconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, seconds * 1000))
 }

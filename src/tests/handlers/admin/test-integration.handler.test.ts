@@ -53,7 +53,7 @@ describe('handleTestIntegration', () => {
     expect(titles).toContain('Ladder')
     expect(titles).toContain('History')
     expect(titles).toContain('Daily Ladder')
-    expect(titles).toContain('Tests d\'intégration terminés')
+    expect(titles).toContain("Tests d'intégration terminés")
   })
 
   it('should send all responses to source (ephemeral: false)', async () => {
@@ -80,7 +80,7 @@ describe('handleTestIntegration', () => {
     expect(lastResponse.type).toBe(MessageType.SUCCESS)
 
     const summary = JSON.parse(lastResponse.content)
-    expect(summary.title).toContain('Tests d\'intégration terminés')
+    expect(summary.title).toContain("Tests d'intégration terminés")
     expect(summary.description).toContain('10 tests')
     expect(summary.description).toContain('production')
   })

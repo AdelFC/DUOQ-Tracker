@@ -3,10 +3,10 @@
  * Conversion rank <-> valeur numérique pour calculs
  */
 
-import type { RankInfo } from '../../types/player.js'
+import type { Division, Rank, RankInfo } from '../../types/player.js'
 
 // Ordre des tiers (valeur de base par tier)
-const TIER_VALUES: Record<string, number> = {
+const TIER_VALUES: Record<Rank, number> = {
   IRON: 0,
   BRONZE: 4,
   SILVER: 8,
@@ -20,7 +20,7 @@ const TIER_VALUES: Record<string, number> = {
 }
 
 // Ordre des divisions (valeur ajoutée)
-const DIVISION_VALUES: Record<string, number> = {
+const DIVISION_VALUES: Record<Division, number> = {
   IV: 0,
   III: 1,
   II: 2,
@@ -56,14 +56,14 @@ export function valueToRank(value: number): RankInfo {
   value = Math.max(0, Math.min(36, value))
 
   // Trouver le tier
-  const tiers = Object.entries(TIER_VALUES).sort((a, b) => b[1] - a[1])
+  const tiers = (Object.entries(TIER_VALUES) as [Rank, number][]).sort((a, b) => b[1] - a[1])
 
   for (const [tier, tierValue] of tiers) {
     if (value >= tierValue) {
       // Master+ : pas de division
       if (tierValue >= 28) {
         return {
-          tier: tier as any,
+          tier,
           division: null,
           lp: 0,
         }
@@ -75,7 +75,7 @@ export function valueToRank(value: number): RankInfo {
       const division = divisions.find(([_, val]) => val === divisionValue)?.[0] || 'IV'
 
       return {
-        tier: tier as any,
+        tier,
         division: division as any,
         lp: 0,
       }
@@ -96,7 +96,7 @@ export function valueToRank(value: number): RankInfo {
  * @returns RankInfo
  */
 export function parseRankString(rankStr: string): RankInfo {
-  const tierMap: Record<string, string> = {
+  const tierMap: Record<string, Rank> = {
     I: 'IRON',
     B: 'BRONZE',
     S: 'SILVER',
@@ -117,13 +117,13 @@ export function parseRankString(rankStr: string): RankInfo {
 
   if (!divisionNum || tier === 'MASTER' || tier === 'GRANDMASTER' || tier === 'CHALLENGER') {
     return {
-      tier: tier as any,
+      tier,
       division: null,
       lp: 0,
     }
   }
 
-  const divisionMap: Record<string, string> = {
+  const divisionMap: Record<string, Division> = {
     '4': 'IV',
     '3': 'III',
     '2': 'II',
@@ -131,8 +131,8 @@ export function parseRankString(rankStr: string): RankInfo {
   }
 
   return {
-    tier: tier as any,
-    division: (divisionMap[divisionNum] as any) || 'IV',
+    tier,
+    division: divisionMap[divisionNum] ?? 'IV',
     lp: 0,
   }
 }
@@ -143,7 +143,7 @@ export function parseRankString(rankStr: string): RankInfo {
  * @returns String format
  */
 export function formatRankString(rank: RankInfo): string {
-  const tierMap: Record<string, string> = {
+  const tierMap: Record<Rank, string> = {
     IRON: 'I',
     BRONZE: 'B',
     SILVER: 'S',
@@ -162,7 +162,7 @@ export function formatRankString(rank: RankInfo): string {
     return tier
   }
 
-  const divisionMap: Record<string, string> = {
+  const divisionMap: Record<Division, string> = {
     IV: '4',
     III: '3',
     II: '2',

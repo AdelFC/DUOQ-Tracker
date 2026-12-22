@@ -12,7 +12,7 @@ import { applyPlayerCap, applyDuoCap } from './caps.js'
 import { calculatePeakEloMultiplier } from './peak-elo-multiplier.js'
 import { rankToValue, parseRankString, formatRankString } from './rank-utils.js'
 
-import type { PlayerGameStats, GameData } from '../../types/game.js'
+import type { GameData } from '../../types/game.js'
 import type {
   ScoreBreakdown,
   PlayerScore,

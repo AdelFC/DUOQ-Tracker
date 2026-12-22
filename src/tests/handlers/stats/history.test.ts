@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { historyHandler } from '../../../handlers/stats/history.handler'
+import { historyHandler } from '../../../handlers/stats/history.handler.js'
 import type { State } from '../../../types/state.js'
 import type { Response, Message } from '../../../types/message.js'
 import { MessageType } from '../../../types/message.js'
@@ -15,7 +15,10 @@ function createTestState(): State {
   }
 }
 
-function createMessage(sourceId: string, payload: { targetId?: string; page?: number } = {}): Message {
+function createMessage(
+  sourceId: string,
+  payload: { targetId?: string; page?: number } = {}
+): Message {
   return {
     type: MessageType.HISTORY,
     sourceId,
@@ -34,43 +37,52 @@ describe('Handler History', () => {
   })
 
   describe('Cas de succès', () => {
-    it('devrait afficher l\'historique complet d\'un duo avec plusieurs games', () => {
+    it("devrait afficher l'historique complet d'un duo avec plusieurs games", () => {
       // Setup: duo avec 5 games
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Noob',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'II', lp: 75 },
-        totalPoints: 150,
-        wins: 3,
-        losses: 2,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Noob',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'II', lp: 75 },
+          totalPoints: 150,
+          wins: 3,
+          losses: 2,
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Carry',
-        tagLine: 'EUW',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'I', lp: 50 },
-        totalPoints: 160,
-        wins: 3,
-        losses: 2,
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Carry',
+          tagLine: 'EUW',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'I', lp: 50 },
+          totalPoints: 160,
+          wins: 3,
+          losses: 2,
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        name: 'Test Duo',
-        noobId: 'p1',
-        carryId: 'p2',
-        totalPoints: 310,
-        wins: 3,
-        losses: 2,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          name: 'Test Duo',
+          noobId: 'p1',
+          carryId: 'p2',
+          totalPoints: 310,
+          wins: 3,
+          losses: 2,
+        })
+      )
 
       // 5 games jouées
       for (let i = 1; i <= 5; i++) {
@@ -117,17 +129,20 @@ describe('Handler History', () => {
       expect(embed.description).toContain('💀') // défaite
     })
 
-    it('devrait afficher l\'historique d\'un joueur solo (sans duo)', () => {
+    it("devrait afficher l'historique d'un joueur solo (sans duo)", () => {
       // Setup: joueur sans duo
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'SoloPlayer',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 0,
-        initialRank: { tier: 'GOLD', division: 'IV', lp: 0 },
-        currentRank: { tier: 'GOLD', division: 'IV', lp: 0 },
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'SoloPlayer',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 0,
+          initialRank: { tier: 'GOLD', division: 'IV', lp: 0 },
+          currentRank: { tier: 'GOLD', division: 'IV', lp: 0 },
+        })
+      )
 
       const msg = createMessage('p1')
       historyHandler(msg, state, responses)
@@ -140,41 +155,50 @@ describe('Handler History', () => {
       expect(embed.description).toContain('Aucune game')
     })
 
-    it('devrait afficher l\'historique trié par date (plus récent en premier)', () => {
+    it("devrait afficher l'historique trié par date (plus récent en premier)", () => {
       // Setup
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Noob',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 75 },
-        totalPoints: 100,
-        wins: 3,
-        losses: 0,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Noob',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 75 },
+          totalPoints: 100,
+          wins: 3,
+          losses: 0,
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Carry',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 55 },
-        totalPoints: 120,
-        wins: 3,
-        losses: 0,
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Carry',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 55 },
+          totalPoints: 120,
+          wins: 3,
+          losses: 0,
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Test Duo',
-        totalPoints: 220,
-        wins: 3,
-        losses: 0,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Test Duo',
+          totalPoints: 220,
+          wins: 3,
+          losses: 0,
+        })
+      )
 
       // 3 games avec timestamps différents
       const game1Date = new Date('2025-01-01T10:00:00Z')
@@ -268,36 +292,45 @@ describe('Handler History', () => {
 
     it('devrait afficher les KDA et points de chaque game', () => {
       // Setup: duo avec 1 game
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Noob',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 70 },
-        totalPoints: 50,
-        wins: 1,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Noob',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 70 },
+          totalPoints: 50,
+          wins: 1,
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Carry',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 50 },
-        totalPoints: 55,
-        wins: 1,
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Carry',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 50 },
+          totalPoints: 55,
+          wins: 1,
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Test Duo',
-        totalPoints: 105,
-        wins: 1,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Test Duo',
+          totalPoints: 105,
+          wins: 1,
+        })
+      )
 
       const gameDate = new Date()
       state.games.set('match1', {
@@ -340,41 +373,50 @@ describe('Handler History', () => {
       expect(embed.description).toContain('105')
     })
 
-    it('devrait paginer l\'historique (10 games par page)', () => {
+    it("devrait paginer l'historique (10 games par page)", () => {
       // Setup: duo avec 25 games
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Noob',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'I', lp: 80 },
-        totalPoints: 500,
-        wins: 20,
-        losses: 5,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Noob',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'I', lp: 80 },
+          totalPoints: 500,
+          wins: 20,
+          losses: 5,
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Carry',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'I', lp: 60 },
-        totalPoints: 550,
-        wins: 20,
-        losses: 5,
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Carry',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'I', lp: 60 },
+          totalPoints: 550,
+          wins: 20,
+          losses: 5,
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Test Duo',
-        totalPoints: 1050,
-        wins: 20,
-        losses: 5,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Test Duo',
+          totalPoints: 1050,
+          wins: 20,
+          losses: 5,
+        })
+      )
 
       // 25 games
       for (let i = 1; i <= 25; i++) {
@@ -417,69 +459,87 @@ describe('Handler History', () => {
       expect(embed.footer.text).toContain('25 games')
     })
 
-    it('devrait afficher l\'historique d\'un autre duo via mention', () => {
+    it("devrait afficher l'historique d'un autre duo via mention", () => {
       // Setup: 2 duos
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Noob1',
-        role: 'noob',
-        duoId: 1,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 70 },
-        totalPoints: 50,
-        wins: 1,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Noob1',
+          role: 'noob',
+          duoId: 1,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 70 },
+          totalPoints: 50,
+          wins: 1,
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Carry1',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 50 },
-        totalPoints: 55,
-        wins: 1,
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Carry1',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 50 },
+          totalPoints: 55,
+          wins: 1,
+        })
+      )
 
-      state.players.set('p3', createTestPlayer({
-        discordId: 'p3',
-        gameName: 'Noob2',
-        role: 'noob',
-        duoId: 2,
-        initialRank: { tier: 'SILVER', division: 'I', lp: 80 },
-        currentRank: { tier: 'SILVER', division: 'I', lp: 90 },
-        totalPoints: 30,
-        wins: 1,
-      }))
+      state.players.set(
+        'p3',
+        createTestPlayer({
+          discordId: 'p3',
+          gameName: 'Noob2',
+          role: 'noob',
+          duoId: 2,
+          initialRank: { tier: 'SILVER', division: 'I', lp: 80 },
+          currentRank: { tier: 'SILVER', division: 'I', lp: 90 },
+          totalPoints: 30,
+          wins: 1,
+        })
+      )
 
-      state.players.set('p4', createTestPlayer({
-        discordId: 'p4',
-        gameName: 'Carry2',
-        role: 'carry',
-        duoId: 2,
-        initialRank: { tier: 'GOLD', division: 'IV', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'IV', lp: 60 },
-        totalPoints: 35,
-        wins: 1,
-      }))
+      state.players.set(
+        'p4',
+        createTestPlayer({
+          discordId: 'p4',
+          gameName: 'Carry2',
+          role: 'carry',
+          duoId: 2,
+          initialRank: { tier: 'GOLD', division: 'IV', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'IV', lp: 60 },
+          totalPoints: 35,
+          wins: 1,
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Duo 1',
-        totalPoints: 105,
-        wins: 1,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Duo 1',
+          totalPoints: 105,
+          wins: 1,
+        })
+      )
 
-      state.duos.set(2, createTestDuo({
-        id: 2,
-        noobId: 'p3',
-        carryId: 'p4',
-        name: 'Duo 2',
-        totalPoints: 65,
-        wins: 1,
-      }))
+      state.duos.set(
+        2,
+        createTestDuo({
+          id: 2,
+          noobId: 'p3',
+          carryId: 'p4',
+          name: 'Duo 2',
+          totalPoints: 65,
+          wins: 1,
+        })
+      )
 
       const gameDate = new Date()
       state.games.set('match1', {
@@ -520,8 +580,8 @@ describe('Handler History', () => {
     })
   })
 
-  describe('Cas d\'erreur', () => {
-    it('devrait retourner une erreur si le joueur n\'est pas inscrit', () => {
+  describe("Cas d'erreur", () => {
+    it("devrait retourner une erreur si le joueur n'est pas inscrit", () => {
       // Aucun joueur inscrit
       const msg = createMessage('unknown')
       historyHandler(msg, state, responses)
@@ -533,14 +593,17 @@ describe('Handler History', () => {
       expect(content).toContain('inscrit')
     })
 
-    it('devrait retourner une erreur si le joueur mentionné n\'existe pas', () => {
+    it("devrait retourner une erreur si le joueur mentionné n'existe pas", () => {
       // Setup: p1 existe mais pas p2
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Player1',
-        role: 'noob',
-        duoId: 0,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Player1',
+          role: 'noob',
+          duoId: 0,
+        })
+      )
 
       // p1 demande l'historique de p2 (inexistant)
       const msg = createMessage('p1', { targetId: 'p2' })
@@ -555,30 +618,39 @@ describe('Handler History', () => {
   })
 
   describe('Cas spéciaux', () => {
-    it('devrait afficher 0 games pour un duo qui vient d\'être créé', () => {
+    it("devrait afficher 0 games pour un duo qui vient d'être créé", () => {
       // Setup: duo sans games
-      state.players.set('p1', createTestPlayer({
-        discordId: 'p1',
-        gameName: 'Newbie',
-        role: 'noob',
-        duoId: 1,
-      }))
+      state.players.set(
+        'p1',
+        createTestPlayer({
+          discordId: 'p1',
+          gameName: 'Newbie',
+          role: 'noob',
+          duoId: 1,
+        })
+      )
 
-      state.players.set('p2', createTestPlayer({
-        discordId: 'p2',
-        gameName: 'Newbie2',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'IV', lp: 0 },
-        currentRank: { tier: 'PLATINUM', division: 'IV', lp: 0 },
-      }))
+      state.players.set(
+        'p2',
+        createTestPlayer({
+          discordId: 'p2',
+          gameName: 'Newbie2',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'IV', lp: 0 },
+          currentRank: { tier: 'PLATINUM', division: 'IV', lp: 0 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'p1',
-        carryId: 'p2',
-        name: 'Fresh Duo',
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'p1',
+          carryId: 'p2',
+          name: 'Fresh Duo',
+        })
+      )
 
       const msg = createMessage('p1')
       historyHandler(msg, state, responses)

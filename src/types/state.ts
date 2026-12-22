@@ -6,7 +6,8 @@
 import type { Player } from './player.js'
 import type { Duo } from './duo.js'
 import type { TrackedGame } from './game.js'
-import type { ConfigService } from '../services/config/index.js'
+import type { ConfigService } from '../services/config/config.service.js'
+import type { RiotApiService } from '../services/riot/riot-api.service.js'
 
 export interface Clock {
   now(): Date
@@ -58,6 +59,5 @@ export interface State {
 
   // Dependencies (injectable pour tests)
   clock?: Clock
-  riotService?: any
-  database?: any
+  riotService?: RiotApiService
 }

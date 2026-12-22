@@ -19,7 +19,7 @@ import {
   testCommand,
   addPointsCommand,
   adminCommand,
-} from './commands'
+} from './commands.js'
 import * as dotenv from 'dotenv'
 
 // Load environment variables
@@ -53,25 +53,25 @@ const commands = [
   setupCommand.data.toJSON(),
   testCommand.data.toJSON(),
   addPointsCommand.data.toJSON(),
-  adminCommand.data.toJSON(), // TEMP - À SUPPRIMER après usage
+  adminCommand.data.toJSON(),
 ]
 
 // Create REST client
 const rest = new REST().setToken(TOKEN)
 
-async function deployCommands() {
+async function deployCommands(clientId: string) {
   try {
     console.log(`[Deploy] Started refreshing ${commands.length} application (/) commands.`)
 
     if (GUILD_ID) {
       // Deploy to specific guild (faster, for development)
-      await rest.put(Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID), {
+      await rest.put(Routes.applicationGuildCommands(clientId, GUILD_ID), {
         body: commands,
       })
       console.log(`[Deploy] Successfully deployed ${commands.length} guild commands to ${GUILD_ID}`)
     } else {
       // Deploy globally (slower, 1 hour propagation)
-      await rest.put(Routes.applicationCommands(CLIENT_ID), {
+      await rest.put(Routes.applicationCommands(clientId), {
         body: commands,
       })
       console.log(
@@ -85,4 +85,4 @@ async function deployCommands() {
 }
 
 // Run deployment
-deployCommands()
+deployCommands(CLIENT_ID)

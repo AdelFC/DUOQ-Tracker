@@ -3,9 +3,6 @@
  * Basé sur v3.0 - Refonte scoring
  */
 
-import type { Role, RankInfo } from './player.js'
-import type { PlayerGameStats } from './game.js'
-
 export interface KDAInput {
   kills: number
   deaths: number
@@ -52,12 +49,6 @@ export interface RiskBonus {
   final: number
 }
 
-export interface BonusPoints {
-  noDeathBonus: number // +15 si duo sans mort
-  riskBonus: number // Bonus off-role/champion
-  total: number
-}
-
 export interface PlayerScore {
   kda: KDAScore
   gameResult: GameResultScore
@@ -93,12 +84,4 @@ export interface ScoreBreakdown {
   total: number // Points finaux attribués au duo
   alerts: SpecialAlert[] // Alertes spéciales
   isRemakeOrEarlyGame: boolean // true si remake ou <5min (0 points)
-}
-
-export interface ScoringContext {
-  noobStats: PlayerGameStats
-  carryStats: PlayerGameStats
-  noobStreak: number
-  carryStreak: number
-  win: boolean
 }

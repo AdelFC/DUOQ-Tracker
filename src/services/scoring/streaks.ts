@@ -39,20 +39,22 @@ export interface StreakBonus {
 }
 
 /**
+ * Fait avancer un streak : prolonge la série en cours ou en démarre une nouvelle
+ * @param currentStreak - streak AVANT cette game (positif = wins, négatif = losses)
+ */
+export function nextStreak(win: boolean, currentStreak: number): number {
+  if (win) return currentStreak >= 0 ? currentStreak + 1 : 1
+  return currentStreak <= 0 ? currentStreak - 1 : -1
+}
+
+/**
  * Calcule le bonus/malus de streak pour cette game (progressif + ponctuel)
  * @param win - true si victoire, false si défaite
  * @param currentStreak - streak AVANT cette game (positif = wins, négatif = losses)
  * @returns StreakBonus avec détail progressif et ponctuel
  */
 export function calculateStreakBonus(win: boolean, currentStreak: number): StreakBonus {
-  // Calcul du nouveau streak après cette game
-  let newStreak: number
-
-  if (win) {
-    newStreak = currentStreak >= 0 ? currentStreak + 1 : 1 // Reset si changement
-  } else {
-    newStreak = currentStreak <= 0 ? currentStreak - 1 : -1 // Reset si changement
-  }
+  const newStreak = nextStreak(win, currentStreak)
 
   let progressive = 0
   let milestone = 0
