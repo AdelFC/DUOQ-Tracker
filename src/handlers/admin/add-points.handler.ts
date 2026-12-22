@@ -61,9 +61,7 @@ export async function handleAddPoints(
     responses.push({
       type: MessageType.ERROR,
       targetId: adminId,
-      content: JSON.stringify(
-        formatError({ error: 'Le nombre de points ne peut pas être 0.' })
-      ),
+      content: JSON.stringify(formatError({ error: 'Le nombre de points ne peut pas être 0.' })),
       ephemeral: true,
     })
     return
@@ -76,7 +74,8 @@ export async function handleAddPoints(
       targetId: adminId,
       content: JSON.stringify(
         formatError({
-          error: 'Le nombre de points doit être entre -1000 et +1000 pour éviter les erreurs de saisie.',
+          error:
+            'Le nombre de points doit être entre -1000 et +1000 pour éviter les erreurs de saisie.',
         })
       ),
       ephemeral: true,
@@ -172,7 +171,8 @@ export async function handleAddPoints(
   })
 
   // Optionnel: Log dans le dev channel si configuré
-  const devChannelId = state.config && 'getSync' in state.config ? state.config.getSync('devChannelId') : null
+  const devChannelId =
+    state.config && 'getSync' in state.config ? state.config.getSync('devChannelId') : null
   if (devChannelId) {
     responses.push({
       type: MessageType.INFO,

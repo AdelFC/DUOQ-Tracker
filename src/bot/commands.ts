@@ -12,12 +12,9 @@ import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js'
 export const registerCommand = {
   data: new SlashCommandBuilder()
     .setName('register')
-    .setDescription('S\'inscrire au challenge DUOQ')
+    .setDescription("S'inscrire au challenge DUOQ")
     .addStringOption((option) =>
-      option
-        .setName('riot_id')
-        .setDescription('Ton Riot ID (ex: Faker#KR1)')
-        .setRequired(true)
+      option.setName('riot_id').setDescription('Ton Riot ID (ex: Faker#KR1)').setRequired(true)
     )
     .addStringOption((option) =>
       option
@@ -33,10 +30,7 @@ export const registerCommand = {
         )
     )
     .addStringOption((option) =>
-      option
-        .setName('main_champion')
-        .setDescription('Ton champion principal')
-        .setRequired(true)
+      option.setName('main_champion').setDescription('Ton champion principal').setRequired(true)
     )
     .addStringOption((option) =>
       option
@@ -75,10 +69,7 @@ export const linkCommand = {
     .setName('link')
     .setDescription('Former un duo avec un autre joueur')
     .addUserOption((option) =>
-      option
-        .setName('partenaire')
-        .setDescription('Ton partenaire de duo')
-        .setRequired(true)
+      option.setName('partenaire').setDescription('Ton partenaire de duo').setRequired(true)
     )
     .addStringOption((option) =>
       option.setName('team_name').setDescription('Nom de votre équipe (optionnel)')
@@ -113,7 +104,7 @@ export const ladderCommand = {
 export const profileCommand = {
   data: new SlashCommandBuilder()
     .setName('profile')
-    .setDescription('Afficher le profil d\'un joueur')
+    .setDescription("Afficher le profil d'un joueur")
     .addUserOption((option) =>
       option.setName('joueur').setDescription('Le joueur à afficher (toi par défaut)')
     ),
@@ -125,7 +116,7 @@ export const profileCommand = {
 export const historyCommand = {
   data: new SlashCommandBuilder()
     .setName('history')
-    .setDescription('Afficher l\'historique de tes games')
+    .setDescription("Afficher l'historique de tes games")
     .addIntegerOption((option) =>
       option.setName('page').setDescription('Numéro de page').setMinValue(1)
     ),
@@ -144,10 +135,7 @@ export const devCommand = {
         .setName('add')
         .setDescription('Ajouter un développeur à notifier pour les resets de clé API')
         .addUserOption((option) =>
-          option
-            .setName('user')
-            .setDescription('Le développeur à ajouter')
-            .setRequired(true)
+          option.setName('user').setDescription('Le développeur à ajouter').setRequired(true)
         )
     )
     .addSubcommand((subcommand) =>
@@ -155,10 +143,7 @@ export const devCommand = {
         .setName('remove')
         .setDescription('Retirer un développeur de la liste de notification')
         .addUserOption((option) =>
-          option
-            .setName('user')
-            .setDescription('Le développeur à retirer')
-            .setRequired(true)
+          option.setName('user').setDescription('Le développeur à retirer').setRequired(true)
         )
     )
     .addSubcommand((subcommand) =>
@@ -227,7 +212,7 @@ export const setupCommand = {
     .addSubcommand((subcommand) =>
       subcommand
         .setName('event')
-        .setDescription('Configurer les dates de l\'événement')
+        .setDescription("Configurer les dates de l'événement")
         .addStringOption((option) =>
           option
             .setName('start-date')
@@ -247,10 +232,7 @@ export const setupCommand = {
             .setRequired(true)
         )
         .addStringOption((option) =>
-          option
-            .setName('end-h')
-            .setDescription('Heure de fin (format: 23:59)')
-            .setRequired(true)
+          option.setName('end-h').setDescription('Heure de fin (format: 23:59)').setRequired(true)
         )
     )
     .addSubcommand((subcommand) =>
@@ -259,7 +241,7 @@ export const setupCommand = {
     .addSubcommand((subcommand) =>
       subcommand
         .setName('reset')
-        .setDescription('Réinitialiser les données de l\'événement')
+        .setDescription("Réinitialiser les données de l'événement")
         .addBooleanOption((option) =>
           option
             .setName('confirm')
@@ -290,7 +272,7 @@ export const addPointsCommand = {
     .addStringOption((option) =>
       option
         .setName('team_name')
-        .setDescription('Nom de l\'équipe duo')
+        .setDescription("Nom de l'équipe duo")
         .setRequired(true)
         .setAutocomplete(true)
     )
@@ -303,22 +285,19 @@ export const addPointsCommand = {
 }
 
 /**
- * /admin - Commandes admin temporaires (À SUPPRIMER après usage)
+ * /admin - Commandes de maintenance
  */
 export const adminCommand = {
   data: new SlashCommandBuilder()
     .setName('admin')
-    .setDescription('[ADMIN TEMP] Commandes de maintenance temporaire')
+    .setDescription('[ADMIN] Commandes de maintenance')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand((subcommand) =>
       subcommand
         .setName('set-initial-rank')
-        .setDescription('Corriger l\'initialRank d\'un joueur (temporaire)')
+        .setDescription("Corriger l'initialRank d'un joueur")
         .addUserOption((option) =>
-          option
-            .setName('joueur')
-            .setDescription('Le joueur à corriger')
-            .setRequired(true)
+          option.setName('joueur').setDescription('Le joueur à corriger').setRequired(true)
         )
         .addStringOption((option) =>
           option
@@ -334,7 +313,7 @@ export const adminCommand = {
         .addStringOption((option) =>
           option
             .setName('start-date')
-            .setDescription('Date de début (format: 14/11/2024) - défaut: 14/11/2024')
+            .setDescription('Date de début (JJ/MM/AAAA) - défaut : début du challenge')
             .setRequired(false)
         )
         .addStringOption((option) =>

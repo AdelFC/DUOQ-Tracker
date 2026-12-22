@@ -9,7 +9,12 @@ import type { State } from '../../types/state.js'
 import type { RiotApiService } from '../riot/riot-api.service.js'
 import { calculateGameScore } from '../scoring/engine.js'
 import { getChallengeWindow } from './challenge-window.js'
-import { findCommonMatchIds, loadDuoGames, RANKED_SOLO_QUEUE_ID, type DuoGame } from './duo-game-finder.js'
+import {
+  findCommonMatchIds,
+  loadDuoGames,
+  RANKED_SOLO_QUEUE_ID,
+  type DuoGame,
+} from './duo-game-finder.js'
 import type { DuoPlayers } from './duo-players.js'
 import { applyGameToStats } from './duo-stats.js'
 import { buildGameData, buildTrackedGame } from './game-data.js'
@@ -44,7 +49,8 @@ export async function pollDuo(
   const newMatchIds = commonMatchIds.filter((matchId) => !state.games.has(matchId))
   const window = getChallengeWindow(state.config)
   const games = await loadDuoGames(riotService, players, newMatchIds, window)
-  const scoredGames = games.length > 0 ? await scoreNewGames(state, riotService, players, games) : []
+  const scoredGames =
+    games.length > 0 ? await scoreNewGames(state, riotService, players, games) : []
 
   return { scoredGames, alreadyTrackedCount: commonMatchIds.length - newMatchIds.length }
 }
@@ -101,7 +107,10 @@ async function fetchRankOrCurrent(riotService: RiotApiService, player: Player): 
   try {
     return (await riotService.getRankByPuuid(player.puuid)) ?? player.currentRank
   } catch (error) {
-    console.warn(`[Games] Rank unavailable for ${player.gameName}, keeping the last known one:`, error)
+    console.warn(
+      `[Games] Rank unavailable for ${player.gameName}, keeping the last known one:`,
+      error
+    )
     return player.currentRank
   }
 }

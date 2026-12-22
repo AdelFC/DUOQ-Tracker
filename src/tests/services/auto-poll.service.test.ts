@@ -19,7 +19,11 @@ describe('AutoPollService', () => {
     api = stubRiotApi()
     challenge = createChallenge()
     const client = { channels: { fetch: async () => ({ isSendable: () => true, send }) } }
-    service = new AutoPollService(client as unknown as Client, challenge.state, challenge.riotService)
+    service = new AutoPollService(
+      client as unknown as Client,
+      challenge.state,
+      challenge.riotService
+    )
   })
 
   afterEach(() => {

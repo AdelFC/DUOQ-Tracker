@@ -72,7 +72,9 @@ function findDuoByName(duos: Duo[], teamName: string): Duo {
   if (duo) return duo
 
   const availableTeams = duos.map(({ name }) => `• ${name}`).join('\n')
-  throw new Error(`Aucune team trouvée avec le nom "${teamName}"\n\nTeams disponibles:\n${availableTeams}`)
+  throw new Error(
+    `Aucune team trouvée avec le nom "${teamName}"\n\nTeams disponibles:\n${availableTeams}`
+  )
 }
 
 function buildSuccessResponse(

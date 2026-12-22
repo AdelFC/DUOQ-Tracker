@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { unregisterHandler } from '../../../handlers/auth/unregister.handler'
+import { unregisterHandler } from '../../../handlers/auth/unregister.handler.js'
 import type { State } from '../../../types/state.js'
 import type { Response, Message } from '../../../types/message.js'
 import { MessageType } from '../../../types/message.js'
@@ -15,7 +15,7 @@ function createTestState(): State {
   }
 }
 
-function createMessage(sourceId: string, payload: {} = {}): Message {
+function createMessage(sourceId: string, payload: object = {}): Message {
   return {
     type: MessageType.UNREGISTER,
     sourceId,
@@ -36,15 +36,18 @@ describe('Handler Unregister', () => {
   describe('Cas de succès', () => {
     it('devrait supprimer un joueur seul (pas dans un duo)', () => {
       // Setup: joueur inscrit mais pas en duo
-      state.players.set('player1', createTestPlayer({
-        discordId: 'player1',
-        gameName: 'TestPlayer',
-        tagLine: 'EUW',
-        role: 'noob',
-        duoId: 0,
-        initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
-        currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
-      }))
+      state.players.set(
+        'player1',
+        createTestPlayer({
+          discordId: 'player1',
+          gameName: 'TestPlayer',
+          tagLine: 'EUW',
+          role: 'noob',
+          duoId: 0,
+          initialRank: { tier: 'GOLD', division: 'III', lp: 50 },
+          currentRank: { tier: 'GOLD', division: 'III', lp: 50 },
+        })
+      )
 
       const msg = createMessage('player1')
       unregisterHandler(msg, state, responses)
@@ -57,28 +60,37 @@ describe('Handler Unregister', () => {
 
     it('devrait dissoudre le duo et supprimer le joueur', () => {
       // Setup: deux joueurs en duo
-      state.players.set('player1', createTestPlayer({
-        discordId: 'player1',
-        gameName: 'Noob',
-        role: 'noob',
-        duoId: 1,
-      }))
+      state.players.set(
+        'player1',
+        createTestPlayer({
+          discordId: 'player1',
+          gameName: 'Noob',
+          role: 'noob',
+          duoId: 1,
+        })
+      )
 
-      state.players.set('player2', createTestPlayer({
-        discordId: 'player2',
-        gameName: 'Carry',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-      }))
+      state.players.set(
+        'player2',
+        createTestPlayer({
+          discordId: 'player2',
+          gameName: 'Carry',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'player1',
-        carryId: 'player2',
-        name: 'Test Duo',
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'player1',
+          carryId: 'player2',
+          name: 'Test Duo',
+        })
+      )
 
       const msg = createMessage('player1')
       unregisterHandler(msg, state, responses)
@@ -107,37 +119,46 @@ describe('Handler Unregister', () => {
 
     it('devrait notifier le partenaire quand un duo est dissous', () => {
       // Setup: deux joueurs en duo
-      state.players.set('player1', createTestPlayer({
-        discordId: 'player1',
-        gameName: 'Noob',
-        role: 'noob',
-        duoId: 1,
-        totalPoints: 100,
-        wins: 5,
-        losses: 2,
-      }))
+      state.players.set(
+        'player1',
+        createTestPlayer({
+          discordId: 'player1',
+          gameName: 'Noob',
+          role: 'noob',
+          duoId: 1,
+          totalPoints: 100,
+          wins: 5,
+          losses: 2,
+        })
+      )
 
-      state.players.set('player2', createTestPlayer({
-        discordId: 'player2',
-        gameName: 'Carry',
-        role: 'carry',
-        duoId: 1,
-        initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
-        totalPoints: 120,
-        wins: 5,
-        losses: 2,
-      }))
+      state.players.set(
+        'player2',
+        createTestPlayer({
+          discordId: 'player2',
+          gameName: 'Carry',
+          role: 'carry',
+          duoId: 1,
+          initialRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          currentRank: { tier: 'PLATINUM', division: 'II', lp: 30 },
+          totalPoints: 120,
+          wins: 5,
+          losses: 2,
+        })
+      )
 
-      state.duos.set(1, createTestDuo({
-        id: 1,
-        noobId: 'player1',
-        carryId: 'player2',
-        name: 'Test Duo',
-        totalPoints: 220,
-        wins: 5,
-        losses: 2,
-      }))
+      state.duos.set(
+        1,
+        createTestDuo({
+          id: 1,
+          noobId: 'player1',
+          carryId: 'player2',
+          name: 'Test Duo',
+          totalPoints: 220,
+          wins: 5,
+          losses: 2,
+        })
+      )
 
       const msg = createMessage('player1')
       unregisterHandler(msg, state, responses)
@@ -150,8 +171,8 @@ describe('Handler Unregister', () => {
     })
   })
 
-  describe('Cas d\'erreur - Validation', () => {
-    it('devrait échouer si le joueur n\'est pas inscrit', () => {
+  describe("Cas d'erreur - Validation", () => {
+    it("devrait échouer si le joueur n'est pas inscrit", () => {
       const msg = createMessage('player1')
       unregisterHandler(msg, state, responses)
 

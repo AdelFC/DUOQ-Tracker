@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pollDuo } from '../../../services/games/game-recorder.js'
-import { CHALLENGE_END, CHALLENGE_START, createChallenge, hoursAfterStart, type Challenge } from '../../fixtures/challenge.js'
+import {
+  CHALLENGE_END,
+  CHALLENGE_START,
+  createChallenge,
+  hoursAfterStart,
+  type Challenge,
+} from '../../fixtures/challenge.js'
 import { stubRiotApi, type FakeRiotApi } from '../../fixtures/riot-api.js'
 
 const MINUTE_MS = 60 * 1000

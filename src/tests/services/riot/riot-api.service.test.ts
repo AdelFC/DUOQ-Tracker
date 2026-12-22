@@ -139,7 +139,9 @@ describe('RiotApiService', () => {
     it('should give up after three retries', async () => {
       api.failure = { status: 429, headers: { 'Retry-After': '1' } }
 
-      const expectation = expect(service.getRecentMatchIds('abc')).rejects.toThrow('Trop de requêtes')
+      const expectation = expect(service.getRecentMatchIds('abc')).rejects.toThrow(
+        'Trop de requêtes'
+      )
       await vi.advanceTimersByTimeAsync(5_000)
       await expectation
       expect(api.requestedUrls).toHaveLength(4)

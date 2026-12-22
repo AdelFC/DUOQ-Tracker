@@ -5,6 +5,8 @@
  * Utilisés pour attribution automatique lors de /link si team_name non fourni
  */
 
+import { pickRandom } from '../utils/random.js'
+
 export const TEAM_NAMES = [
   // Epic Monsters & Objectives
   'The Grubs',
@@ -98,12 +100,11 @@ export const TEAM_NAMES = [
  */
 export function getRandomTeamName(usedNames: Set<string>): string {
   // Filtrer les noms non utilisés
-  const availableNames = TEAM_NAMES.filter(name => !usedNames.has(name))
+  const availableNames = TEAM_NAMES.filter((name) => !usedNames.has(name))
 
   // Si des noms disponibles, en choisir un aléatoirement
   if (availableNames.length > 0) {
-    const randomIndex = Math.floor(Math.random() * availableNames.length)
-    return availableNames[randomIndex]
+    return pickRandom(availableNames)
   }
 
   // Sinon, prendre un nom au hasard et ajouter un suffixe

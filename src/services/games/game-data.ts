@@ -2,7 +2,13 @@
  * Conversion d'une partie Riot vers les structures du domaine.
  */
 
-import type { GameData, GameRanks, PlayerGameStats, RankSnapshot, TrackedGame } from '../../types/game.js'
+import type {
+  GameData,
+  GameRanks,
+  PlayerGameStats,
+  RankSnapshot,
+  TrackedGame,
+} from '../../types/game.js'
 import type { Lane, Player } from '../../types/player.js'
 import type { MatchParticipant } from '../riot/riot-api.service.js'
 import type { DuoGame } from './duo-game-finder.js'

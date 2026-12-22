@@ -29,7 +29,9 @@ describe('calculateRiskBonus', () => {
     (input) => {
       const conditionCount = Object.values(input).filter(Boolean).length
 
-      expect(calculateRiskBonus(input).final).toBe(EXPECTED_BONUS_BY_CONDITION_COUNT[conditionCount])
+      expect(calculateRiskBonus(input).final).toBe(
+        EXPECTED_BONUS_BY_CONDITION_COUNT[conditionCount]
+      )
     }
   )
 

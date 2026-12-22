@@ -36,7 +36,7 @@ const REMINDERS: ReminderConfig[] = [
   {
     key: '1day',
     timeBeforeEnd: 24 * 60 * 60 * 1000, // 1 jour
-    message: '🔥 **Dernières 24 heures** ! C\'est le moment de tout donner !',
+    message: "🔥 **Dernières 24 heures** ! C'est le moment de tout donner !",
     color: COLORS.streak,
   },
   {
@@ -247,14 +247,12 @@ export class ChallengeEndService {
       let podiumText = ''
       const medals = ['🥇', '🥈', '🥉']
 
-      for (let i = 0; i < sortedDuos.length; i++) {
-        const duo = sortedDuos[i]
+      for (const [i, duo] of sortedDuos.entries()) {
         const noob = this.state.players.get(duo.noobId)
         const carry = this.state.players.get(duo.carryId)
 
         if (noob && carry) {
-          const winrate =
-            duo.gamesPlayed > 0 ? Math.round((duo.wins / duo.gamesPlayed) * 100) : 0
+          const winrate = duo.gamesPlayed > 0 ? Math.round((duo.wins / duo.gamesPlayed) * 100) : 0
 
           podiumText += `\n${medals[i]} **${duo.name}**\n`
           podiumText += `└─ ${noob.gameName} & ${carry.gameName}\n`
@@ -263,7 +261,7 @@ export class ChallengeEndService {
       }
 
       if (!podiumText) {
-        podiumText = '\n*Aucun duo n\'a joué de game*'
+        podiumText = "\n*Aucun duo n'a joué de game*"
       }
 
       // Embed principal

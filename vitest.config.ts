@@ -7,15 +7,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        'dist/',
-        'src/tests/',
-        '**/*.test.ts',
-        '**/*.config.ts'
-      ]
+      exclude: ['node_modules/', 'dist/', 'src/tests/', '**/*.test.ts', '**/*.config.ts'],
     },
     include: ['src/tests/**/*.test.ts'],
-    testTimeout: 10000
-  }
+    testTimeout: 10000,
+  },
 })

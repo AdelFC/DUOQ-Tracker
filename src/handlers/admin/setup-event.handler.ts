@@ -24,9 +24,7 @@ function parseDate(dateStr: string): { day: number; month: number; year: number 
   const parts = dateStr.trim().split('/')
   if (parts.length !== 3) return null
 
-  const day = parseInt(parts[0], 10)
-  const month = parseInt(parts[1], 10)
-  const year = parseInt(parts[2], 10)
+  const [day, month, year] = parts.map(Number) as [number, number, number]
 
   if (isNaN(day) || isNaN(month) || isNaN(year)) return null
   if (day < 1 || day > 31) return null
@@ -45,8 +43,7 @@ function parseTime(timeStr: string): { hours: number; minutes: number } | null {
   const parts = timeStr.trim().split(':')
   if (parts.length !== 2) return null
 
-  const hours = parseInt(parts[0], 10)
-  const minutes = parseInt(parts[1], 10)
+  const [hours, minutes] = parts.map(Number) as [number, number]
 
   if (isNaN(hours) || isNaN(minutes)) return null
   if (hours < 0 || hours > 23) return null

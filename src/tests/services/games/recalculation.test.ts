@@ -86,12 +86,15 @@ describe('handleRecalculate', () => {
     expect([...challenge.state.games.keys()]).toEqual(['EUW1_2', 'EUW1_3'])
   })
 
-  it.each(['31/02/2025', '2025-11-05', 'hier'])('should reject the date "%s"', async (startDate) => {
-    const response = await recalculate({ startDate })
+  it.each(['31/02/2025', '2025-11-05', 'hier'])(
+    'should reject the date "%s"',
+    async (startDate) => {
+      const response = await recalculate({ startDate })
 
-    expect(response.type).toBe(MessageType.ERROR)
-    expect(response.content).toContain('Date invalide')
-  })
+      expect(response.type).toBe(MessageType.ERROR)
+      expect(response.content).toContain('Date invalide')
+    }
+  )
 
   it('should list the available teams when the name is unknown', async () => {
     const response = await recalculate({ team: 'Inconnue' })

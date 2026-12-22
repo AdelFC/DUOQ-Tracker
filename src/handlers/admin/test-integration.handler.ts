@@ -18,13 +18,11 @@ import {
   formatDuoStats,
   formatLadder,
   formatHistory,
-  formatGameScored,
-  formatWinStreak,
 } from '../../formatters/embeds.js'
 
 export async function handleTestIntegration(
   message: Message,
-  state: State,
+  _state: State,
   responses: Response[]
 ): Promise<void> {
   const now = new Date()
@@ -59,7 +57,7 @@ export async function handleTestIntegration(
     targetId: message.sourceId,
     content: JSON.stringify({
       title: '🧪 Test 2: Setup Event',
-      description: 'Configuration des dates de l\'événement',
+      description: "Configuration des dates de l'événement",
       color: 3447003,
     }),
     ephemeral: false,
@@ -127,7 +125,7 @@ export async function handleTestIntegration(
     targetId: message.sourceId,
     content: JSON.stringify({
       title: '🧪 Test 4: Register Player',
-      description: 'Inscription d\'un joueur',
+      description: "Inscription d'un joueur",
       color: 3447003,
     }),
     ephemeral: false,
@@ -181,7 +179,7 @@ export async function handleTestIntegration(
     targetId: message.sourceId,
     content: JSON.stringify({
       title: '🧪 Test 6: Player Profile',
-      description: 'Profil d\'un joueur',
+      description: "Profil d'un joueur",
       color: 3447003,
     }),
     ephemeral: false,
@@ -216,7 +214,7 @@ export async function handleTestIntegration(
     targetId: message.sourceId,
     content: JSON.stringify({
       title: '🧪 Test 7: Duo Stats',
-      description: 'Statistiques d\'un duo',
+      description: "Statistiques d'un duo",
       color: 3447003,
     }),
     ephemeral: false,
@@ -404,7 +402,7 @@ export async function handleTestIntegration(
     type: MessageType.SUCCESS,
     targetId: message.sourceId,
     content: JSON.stringify({
-      title: '✅ Tests d\'intégration terminés',
+      title: "✅ Tests d'intégration terminés",
       description:
         '**Tous les embeds ont été testés avec succès !**\n\n' +
         'Les 10 tests suivants ont été exécutés :\n' +

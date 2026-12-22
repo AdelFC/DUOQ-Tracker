@@ -57,8 +57,8 @@ describe('Handler Game Poll', () => {
     const player2 = player('user2').withGameName('Player2', 'EUW').asCarry().build()
 
     // Remove PUUIDs
-    player1.puuid = undefined
-    player2.puuid = undefined
+    player1.puuid = ''
+    player2.puuid = ''
 
     testState.players.set(player1.discordId, player1)
     testState.players.set(player2.discordId, player2)
@@ -148,7 +148,7 @@ describe('Handler Game Poll', () => {
       carryChampion: 'Thresh',
       duration: 1800,
       scored: false,
-      pointsAwarded: null,
+      pointsAwarded: 0,
     })
 
     // Mock to return the same match ID

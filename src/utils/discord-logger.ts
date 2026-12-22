@@ -44,13 +44,6 @@ export async function logWarn(message: string, details?: string): Promise<void> 
 }
 
 /**
- * Log info to Discord dev channel
- */
-export async function logInfo(message: string, details?: string): Promise<void> {
-  await sendToDiscord('info', message, details)
-}
-
-/**
  * Internal function to send logs to Discord
  */
 async function sendToDiscord(

@@ -55,7 +55,9 @@ export function historyHandler(msg: Message, state: State, responses: Response[]
   }
 
   // Récupérer toutes les games du duo
-  const duoGames = Array.from(state.games.values()).filter((game: any) => game.duoId === targetPlayer.duoId)
+  const duoGames = Array.from(state.games.values()).filter(
+    (game: any) => game.duoId === targetPlayer.duoId
+  )
 
   // Si aucune game
   if (duoGames.length === 0) {

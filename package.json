@@ -1,22 +1,21 @@
 {
   "name": "duoq-tracker",
-  "version": "0.1.0",
-  "description": "DuoQ Challenge Tracker - Bot Discord pour challenge temporaire",
+  "version": "1.0.0",
+  "description": "Bot Discord qui suit et score un challenge DuoQ League of Legends",
   "type": "module",
   "scripts": {
-    "start": "tsx src/start.ts",
-    "dev": "tsx watch src/main.ts",
-    "bot": "tsx src/bot/index.ts",
-    "bot:watch": "tsx watch src/bot/index.ts",
+    "dev": "tsx watch src/start.ts",
+    "start": "node dist/start.js",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
     "deploy": "tsx src/bot/deploy-commands.ts",
-    "test": "vitest",
-    "test:watch": "vitest --watch",
-    "test:coverage": "vitest --coverage",
-    "build": "tsc",
-    "type-check": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.build.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run type-check && npm run lint && npm run format:check && npm test"
   },
   "keywords": [
     "discord",
@@ -29,25 +28,26 @@
   "author": "AdelFC",
   "license": "MIT",
   "dependencies": {
-    "axios": "^1.13.1",
-    "better-sqlite3": "^9.6.0",
     "discord.js": "^14.23.2",
     "dotenv": "^16.6.1",
-    "drizzle-orm": "^0.44.6",
-    "node-cron": "^4.2.1",
     "node-schedule": "^2.1.1",
-    "tsx": "^4.7.0",
-    "winston": "^3.18.3",
-    "winston-daily-rotate-file": "^5.0.0"
+    "tsx": "^4.7.0"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^20.19.25",
-    "@types/node-cron": "^3.0.11",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
     "@types/node-schedule": "^2.1.8",
-    "@vitest/coverage-v8": "^1.1.0",
-    "drizzle-kit": "^0.31.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.3.3",
-    "vitest": "^1.1.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "main": "dist/start.js",
+  "private": true,
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -27,7 +27,11 @@ describe('calculateGameResult', () => {
     { label: 'fast loss', input: { win: false, duration: 1000 }, expected: -20 },
     { label: 'loss by surrender', input: { win: false, surrender: true }, expected: -30 },
     { label: 'remake', input: { win: false, duration: 180, remake: true }, expected: 0 },
-    { label: 'remake over surrender', input: { win: false, surrender: true, remake: true }, expected: 0 },
+    {
+      label: 'remake over surrender',
+      input: { win: false, surrender: true, remake: true },
+      expected: 0,
+    },
   ])('should give $expected points for $label', ({ input, expected }) => {
     const result = calculateGameResult({ ...standardGame, ...input })
 

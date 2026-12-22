@@ -70,20 +70,3 @@ export interface Player {
   registeredAt: Date
   lastGameAt: Date | null
 }
-
-export interface PlayerStats {
-  // KDA
-  kills: number
-  deaths: number
-  assists: number
-
-  // Game info
-  championId: number
-  championName: string
-  lane: Lane
-  win: boolean
-
-  // Rank change
-  previousRank: RankInfo
-  newRank: RankInfo
-}

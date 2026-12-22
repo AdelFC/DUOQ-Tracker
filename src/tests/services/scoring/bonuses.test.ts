@@ -15,7 +15,10 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { calculateNoDeathBonus, calculatePlayerSpecialBonus } from '../../../services/scoring/bonuses.js'
+import {
+  calculateNoDeathBonus,
+  calculatePlayerSpecialBonus,
+} from '../../../services/scoring/bonuses.js'
 import type { PlayerGameStats } from '../../../types/game.js'
 
 describe('calculateNoDeathBonus', () => {
@@ -426,10 +429,14 @@ describe('calculatePlayerSpecialBonus', () => {
 
     it('should give killing spree only if >= 7', () => {
       // 6 kills: 0 pts
-      expect(calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 6 }).total).toBe(0)
+      expect(
+        calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 6 }).total
+      ).toBe(0)
 
       // 7 kills: +10 pts
-      expect(calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 7 }).total).toBe(10)
+      expect(
+        calculatePlayerSpecialBonus({ ...createBaseStats(), largestKillingSpree: 7 }).total
+      ).toBe(10)
     })
   })
 

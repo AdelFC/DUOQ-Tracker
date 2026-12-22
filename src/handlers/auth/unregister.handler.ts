@@ -25,7 +25,7 @@ export function unregisterHandler(msg: Message, state: State, responses: Respons
     responses.push({
       type: MessageType.ERROR,
       targetId: discordId,
-      content: '❌ Tu n\'es pas inscrit au challenge.',
+      content: "❌ Tu n'es pas inscrit au challenge.",
       ephemeral: true,
     })
     return

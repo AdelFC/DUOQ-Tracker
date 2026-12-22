@@ -41,7 +41,9 @@ export async function loadDuoGames(
 }
 
 function isEligible(match: MatchInfo, window: ChallengeWindow): boolean {
-  return match.queueId === RANKED_SOLO_QUEUE_ID && isWithinWindow(new Date(match.gameCreation), window)
+  return (
+    match.queueId === RANKED_SOLO_QUEUE_ID && isWithinWindow(new Date(match.gameCreation), window)
+  )
 }
 
 function toDuoGame(match: MatchInfo, { noob, carry }: DuoPlayers): DuoGame | null {

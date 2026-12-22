@@ -6,7 +6,12 @@ import type { GameRanks, TrackedGame } from '../../types/game.js'
 import type { State } from '../../types/state.js'
 import type { RiotApiService } from '../riot/riot-api.service.js'
 import type { ChallengeWindow } from './challenge-window.js'
-import { findCommonMatchIds, loadDuoGames, RANKED_SOLO_QUEUE_ID, type DuoGame } from './duo-game-finder.js'
+import {
+  findCommonMatchIds,
+  loadDuoGames,
+  RANKED_SOLO_QUEUE_ID,
+  type DuoGame,
+} from './duo-game-finder.js'
 import type { DuoPlayers } from './duo-players.js'
 import { resetStats } from './duo-stats.js'
 import { recordGame } from './game-recorder.js'

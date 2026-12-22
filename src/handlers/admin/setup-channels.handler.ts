@@ -19,7 +19,8 @@ export async function handleSetupChannels(
   state: State,
   responses: Response[]
 ): Promise<void> {
-  const { generalChannelId, trackerChannelId, devChannelId } = message.payload as SetupChannelsPayload
+  const { generalChannelId, trackerChannelId, devChannelId } =
+    message.payload as SetupChannelsPayload
 
   // Validation: les channels doivent être différents
   if (

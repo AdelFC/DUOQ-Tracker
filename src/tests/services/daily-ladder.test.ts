@@ -50,9 +50,7 @@ describe('DailyLadderService', () => {
 
     it('should stop existing job when starting again', () => {
       service.start()
-      const firstRun = service.getNextRun()
       service.start()
-      const secondRun = service.getNextRun()
       // Should still be running
       expect(service.isRunning()).toBe(true)
     })
@@ -71,7 +69,7 @@ describe('DailyLadderService', () => {
 
     it('should not post if tracker channel is not configured', async () => {
       const config = testState.config as ConfigService
-      await config.set('trackerChannelId', null)
+      await config.set('trackerChannelId', '')
 
       await service.postDailyLadder()
 
@@ -100,18 +98,42 @@ describe('DailyLadderService', () => {
 
     it('should post ladder with all duos', async () => {
       // Create test duos
-      const player1 = player('user1').withGameName('Player1', 'EUW').asNoob().withPoints(500).build()
-      const player2 = player('user2').withGameName('Player2', 'EUW').asCarry().withPoints(300).build()
-      const player3 = player('user3').withGameName('Player3', 'EUW').asNoob().withPoints(200).build()
-      const player4 = player('user4').withGameName('Player4', 'EUW').asCarry().withPoints(100).build()
+      const player1 = player('user1')
+        .withGameName('Player1', 'EUW')
+        .asNoob()
+        .withPoints(500)
+        .build()
+      const player2 = player('user2')
+        .withGameName('Player2', 'EUW')
+        .asCarry()
+        .withPoints(300)
+        .build()
+      const player3 = player('user3')
+        .withGameName('Player3', 'EUW')
+        .asNoob()
+        .withPoints(200)
+        .build()
+      const player4 = player('user4')
+        .withGameName('Player4', 'EUW')
+        .asCarry()
+        .withPoints(100)
+        .build()
 
       testState.players.set(player1.discordId, player1)
       testState.players.set(player2.discordId, player2)
       testState.players.set(player3.discordId, player3)
       testState.players.set(player4.discordId, player4)
 
-      const duo1 = duo('user1', 'user2').withId(1).withName('Dream Team').withGames(15, 10, 5).build()
-      const duo2 = duo('user3', 'user4').withId(2).withName('Noob Squad').withGames(15, 5, 10).build()
+      const duo1 = duo('user1', 'user2')
+        .withId(1)
+        .withName('Dream Team')
+        .withGames(15, 10, 5)
+        .build()
+      const duo2 = duo('user3', 'user4')
+        .withId(2)
+        .withName('Noob Squad')
+        .withGames(15, 5, 10)
+        .build()
 
       testState.duos.set(duo1.id, duo1)
       testState.duos.set(duo2.id, duo2)
@@ -185,7 +207,11 @@ describe('DailyLadderService', () => {
 
     it('should use custom name if available', async () => {
       const player1 = player('user1').withGameName('Noob1', 'EUW').asNoob().withPoints(100).build()
-      const player2 = player('user2').withGameName('Carry1', 'EUW').asCarry().withPoints(100).build()
+      const player2 = player('user2')
+        .withGameName('Carry1', 'EUW')
+        .asCarry()
+        .withPoints(100)
+        .build()
       const player3 = player('user3').withGameName('Noob2', 'EUW').asNoob().withPoints(90).build()
       const player4 = player('user4').withGameName('Carry2', 'EUW').asCarry().withPoints(90).build()
 

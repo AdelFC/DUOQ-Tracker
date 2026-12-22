@@ -84,11 +84,7 @@ describe('ConfigService', () => {
     })
 
     it('should set event dates with custom timezone', async () => {
-      await config.setEventDates(
-        '2025-11-05T00:00:00Z',
-        '2025-11-10T23:59:59Z',
-        'America/New_York'
-      )
+      await config.setEventDates('2025-11-05T00:00:00Z', '2025-11-10T23:59:59Z', 'America/New_York')
 
       const timezone = await config.get('eventTimezone')
       expect(timezone).toBe('America/New_York')
